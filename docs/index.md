@@ -59,17 +59,23 @@ Un guió que no s'executa de zero no està acabat. Les consultes de les proves e
 
 ## Com fer servir aquests apunts
 
-Cada pàgina segueix la mateixa estructura:
+Els apunts tenen dues parts:
+
+- **[Teoria del currículum](teoria/index.md)**: els continguts oficials del mòdul, amb els mateixos títols i la mateixa numeració que el currículum, explicats de
+  manera general. És la referència per estudiar i preparar les proves.
+- **Guia del laboratori** (les pàgines A1–A9): com es fa tot això amb els motors i les eines de l'aula, activitat per activitat.
+
+Cada pàgina de la guia segueix la mateixa estructura:
 
 1. **Pràctiques de l'activitat**: què es lliura.
-2. **Teoria**: conceptes i ordres reals, provades als dos motors.
+2. **Explicació**: conceptes i ordres reals, provades als dos motors.
 3. **Comprovació**: com demostres que funciona.
 4. **Autoavaluació**: preguntes per preparar els qüestionaris.
 5. **Criteris d'avaluació**: el text de cada criteri i l'apartat on es treballa. Els marcats amb un asterisc (*) estan contextualitzats o afegits
    a la programació.
 
 !!! tip "Convencions"
-    - Empresa fictícia `empresa.lab`, la mateixa de 0371, 0378 i de 2n. Totes les persones i les dades són inventades.
+    - A la guia, l'empresa fictícia `empresa.lab`, la mateixa de 0371, 0378 i de 2n; a la teoria, una biblioteca. Totes les persones i les dades són inventades.
     - `$` és el terminal; `empresa=#`, `psql`; `MariaDB [empresa]>`, el client de MariaDB.
     - Els resultats mostrats són de PostgreSQL 18.
     - L'ús d'IA generativa es permet per entendre ordres i errors, però s'ha de declarar a l'informe i cal provar cada ordre. No hi enganxis mai

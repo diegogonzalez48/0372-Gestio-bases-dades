@@ -2,6 +2,9 @@
 
 > **RA2.** Dissenya models lògics normalitzats interpretant diagrames d'entitat/relació.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [2. Disseny lògic de bases de dades](teoria/2-disseny-logic.md).
+
 !!! abstract "A3 · Model relacional i normalització (12 h, setmanes 8–10)"
     - **Pt3** Esquema relacional del teu cas, normalitzat fins a 3FN, amb les regles d'integritat i les restriccions que no hi caben.
     - **Q3** Qüestionari de claus i normalització.

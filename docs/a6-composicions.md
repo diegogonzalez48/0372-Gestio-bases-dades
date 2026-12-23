@@ -4,6 +4,9 @@
 
 > **RA4.** Consulta la informació emmagatzemada emprant assistents, eines gràfiques i el llenguatge de manipulació de dades.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [4. Realització de consultes](teoria/4-consultes.md).
+
 !!! abstract "A6 · Consultes sobre diverses taules (16 h, setmanes 19–22)"
     - **Pt6** Petita auditoria d'equips, tiquets i accessos, amb dues preguntes resoltes de dues maneres.
     - **Q6** Qüestionari de composicions i subconsultes amb CodeRunner.

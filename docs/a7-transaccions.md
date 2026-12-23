@@ -4,6 +4,9 @@
 
 > **RA5.** Modifica la informació emmagatzemada emprant assistents, eines gràfiques i el llenguatge de manipulació de dades.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [5. Edició de les dades](teoria/5-edicio.md).
+
 !!! abstract "A7 · Edició, transaccions i bloquejos (12 h, setmanes 23–25)"
     - **Pt7** Un canvi massiu fet amb seguretat i un cas de dues sessions que es bloquegen.
     - **Q7** Qüestionari d'edició i transaccions. La prova **Pe3** (setmana 31) també avalua el RA5.

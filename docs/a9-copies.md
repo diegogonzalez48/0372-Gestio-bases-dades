@@ -4,6 +4,9 @@
 
 > **RA6.** Executa tasques d'assegurament de la informació, analitzant-les i aplicant mecanismes de salvaguarda i transferència.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [7. Gestió de la seguretat de les dades](teoria/7-seguretat-dades.md).
+
 !!! abstract "A9 · Còpies, importació i migració (13 h, setmanes 28–31)"
     - **Pt9** Còpia i restauració comprovada i cronometrada, importació d'un CSV amb errors, exportació sense dades de més i migració a MariaDB.
     - **Q9** Qüestionari de còpies i formats.

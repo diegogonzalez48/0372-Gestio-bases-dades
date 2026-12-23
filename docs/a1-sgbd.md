@@ -2,6 +2,9 @@
 
 > **RA1.** Reconeix els elements de les bases de dades analitzant-ne les funcions i valorant la utilitat dels sistemes gestors.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [1. Sistemes d'emmagatzematge de la informació](teoria/1-sistemes-emmagatzematge.md).
+
 !!! abstract "A1 · Del full de càlcul al SGBD (12 h, setmanes 1–3)"
     - **Pt1** Informe que recomana un SGBD per a `empresa.lab`, amb els problemes del full de càlcul actual i el laboratori en marxa.
     - **Q1** Qüestionari de fitxers, models i SGBD. La prova **Pe1** (setmana 10) també avalua el RA1.

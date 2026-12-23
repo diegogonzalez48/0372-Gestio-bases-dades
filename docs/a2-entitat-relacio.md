@@ -2,6 +2,9 @@
 
 > **RA2.** Dissenya models lògics normalitzats interpretant diagrames d'entitat/relació.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [2. Disseny lògic de bases de dades](teoria/2-disseny-logic.md).
+
 !!! abstract "A2 · Model entitat/relació (16 h, setmanes 4–7)"
     - **Pt2** Entrevista amb el client, llista de regles de negoci i diagrama E/R del cas que et donarà el professorat.
     - **Q2** Qüestionari de lectura de diagrames. La prova **Pe1** (setmana 10) també avalua el RA2.

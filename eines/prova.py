@@ -7,7 +7,7 @@ A les pàgines, un comentari just abans d'un bloc ```sql diu com s'ha de provar:
   <!-- prova: pg falla=23505 ma falla=1062 -->
   <!-- prova: pg vars=persona:10,dept:4 -->    variables de psql (-v)
 I <!-- sortida --> abans d'un bloc ```text: ha de ser la sortida de PostgreSQL del bloc anterior.
-Una pàgina amb <!-- base: empresa --> comença amb la base de SQL-Segur carregada.
+Una pàgina amb <!-- base: empresa --> comença amb la base de SQL-Segur carregada, i amb <!-- base: biblioteca -->, amb exemples/biblioteca.sql.
 
   python3 eines/prova.py [--escriu] BASE [pàgina.md …]     BASE: carpeta exemples/base de SQL-Segur
 Variables: PG i MA, les ordres dels clients (sense el nom de la base).
@@ -37,17 +37,18 @@ def net(text):
 def main():
     args = [a for a in sys.argv[1:] if a != "--escriu"]
     escriu, base = "--escriu" in sys.argv, Path(args[0])
-    carrega = "".join((base / f).read_text() for f in ("esquema.sql", "dades.sql"))
+    bases = {"empresa": "".join((base / f).read_text() for f in ("esquema.sql", "dades.sql")),
+             "biblioteca": Path("exemples/biblioteca.sql").read_text()}
     errors = blocs = 0
-    for pagina in [Path(p) for p in args[1:]] or sorted(Path("docs").glob("a*.md")):
+    for pagina in [Path(p) for p in args[1:]] or sorted(Path("docs").rglob("*.md")):
         text = nou = pagina.read_text()
         if not BLOC.search(text):
             continue
         for r in (pg("DROP DATABASE IF EXISTS prova", "postgres"), pg("CREATE DATABASE prova", "postgres"),
                   ma("DROP DATABASE IF EXISTS prova; CREATE DATABASE prova CHARACTER SET utf8mb4", None)):
             r.check_returncode()
-        if "<!-- base: empresa -->" in text:
-            pg(carrega).check_returncode(), ma(carrega).check_returncode()
+        if b := re.search(r"<!-- base: (\w+) -->", text):
+            pg(bases[b[1]]).check_returncode(), ma(bases[b[1]]).check_returncode()
         darrera = ""
         for m in BLOC.finditer(text):
             marca, sagnat, _, codi = m.groups()

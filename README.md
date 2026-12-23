@@ -5,6 +5,9 @@
 Apunts de teoria del mòdul **0372 (MP02) Gestió de bases de dades** del CFGS ASIX, perfil professional en ciberseguretat, 1r curs, organitzats per
 resultats d'aprenentatge (RA1–RA6) i activitats (A1–A9), amb PostgreSQL 18 i MariaDB 11.8 LTS.
 
+Els apunts tenen dues parts: la [Teoria del currículum](docs/teoria/index.md), amb els títols oficials dels set blocs de continguts, i la guia del
+laboratori, activitat per activitat:
+
 | Activitat | Tema | RA |
 | --- | --- | --- |
 | [Laboratori i normes](docs/laboratori.md) | Motors, eines, base `empresa` i normes | — |

@@ -2,6 +2,9 @@
 
 > **RA3.** Realitza el disseny físic de bases de dades utilitzant assistents, eines gràfiques i el llenguatge de definició de dades.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [3. Disseny físic de bases de dades](teoria/3-disseny-fisic.md).
+
 !!! abstract "A4 · Disseny físic amb DDL (16 h, setmanes 11–14)"
     - **Pt4** Guió que crea la teva base de zero, joc de proves amb dades que s'han de rebutjar i diccionari de dades.
     - **Q4** Qüestionari de tipus i restriccions. La prova **Pe2** (setmana 22) també avalua el RA3.

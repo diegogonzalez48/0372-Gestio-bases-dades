@@ -35,22 +35,26 @@ theme:
         name: Mode clar
 nav:
   - Inici: index.md
-  - Laboratori i normes: laboratori.md
-  - "RA1 · Sistemes gestors":
-      - "A1 · Del full de càlcul al SGBD": a1-sgbd.md
-  - "RA2 · Disseny lògic":
-      - "A2 · Model entitat/relació": a2-entitat-relacio.md
-      - "A3 · Model relacional i normalització": a3-relacional.md
-  - "RA3 · Disseny físic":
-      - "A4 · Disseny físic amb DDL": a4-ddl.md
-  - "RA4 · Consultes":
-      - "A5 · Consultes sobre una taula i resums": a5-consultes.md
-      - "A6 · Consultes sobre diverses taules": a6-composicions.md
-  - "RA5 · Edició de dades":
-      - "A7 · Edició, transaccions i bloquejos": a7-transaccions.md
-      - "A8 · Guions SQL": a8-guions.md
-  - "RA6 · Còpies i transferència":
-      - "A9 · Còpies, importació i migració": a9-copies.md
+  - Teoria del currículum:
+      - teoria/index.md
+      - "1. Sistemes d'emmagatzematge": teoria/1-sistemes-emmagatzematge.md
+      - "2. Disseny lògic": teoria/2-disseny-logic.md
+      - "3. Disseny físic": teoria/3-disseny-fisic.md
+      - "4. Realització de consultes": teoria/4-consultes.md
+      - "5. Edició de les dades": teoria/5-edicio.md
+      - "6. Construcció de guions": teoria/6-guions.md
+      - "7. Seguretat de les dades": teoria/7-seguretat-dades.md
+  - Guia del laboratori:
+      - Laboratori i normes: laboratori.md
+      - "RA1 · A1 · Del full de càlcul al SGBD": a1-sgbd.md
+      - "RA2 · A2 · Model entitat/relació": a2-entitat-relacio.md
+      - "RA2 · A3 · Model relacional i normalització": a3-relacional.md
+      - "RA3 · A4 · Disseny físic amb DDL": a4-ddl.md
+      - "RA4 · A5 · Consultes sobre una taula i resums": a5-consultes.md
+      - "RA4 · A6 · Consultes sobre diverses taules": a6-composicions.md
+      - "RA5 · A7 · Edició, transaccions i bloquejos": a7-transaccions.md
+      - "RA5 · A8 · Guions SQL": a8-guions.md
+      - "RA6 · A9 · Còpies, importació i migració": a9-copies.md
   - Annexos:
       - "Annex · De l'antic MP02 a 2026-27": annex-historic.md
   - Bibliografia i certificacions: bibliografia.md

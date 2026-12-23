@@ -4,6 +4,9 @@
 
 > **RA5.** Modifica la informació emmagatzemada emprant assistents, eines gràfiques i el llenguatge de manipulació de dades.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [6. Construcció de guions](teoria/6-guions.md).
+
 !!! abstract "A8 · Guions SQL (8 h, setmanes 26–27)"
     - **Pt8** Guió que dona de baixa una persona: reassigna el que té, en deixa constància i no es queda mai a mitges.
     - **Q8** Qüestionari de guions. La prova **Pe3** (setmana 31) també avalua el RA5.

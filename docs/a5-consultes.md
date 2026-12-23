@@ -4,6 +4,9 @@
 
 > **RA4.** Consulta la informació emmagatzemada emprant assistents, eines gràfiques i el llenguatge de manipulació de dades.
 
+!!! tip "Teoria general"
+    Aquesta pàgina explica com es treballa al laboratori. La teoria completa, amb els títols del currículum, és a [4. Realització de consultes](teoria/4-consultes.md).
+
 !!! abstract "A5 · Consultes sobre una taula i resums (16 h, setmanes 15–18)"
     - **Pt5** Informe per a la direcció: cada pregunta, la consulta que la respon, el resultat i què hi fan els nuls.
     - **Q5** Qüestionari amb consultes corregides per CodeRunner. La prova **Pe2** (setmana 22) també avalua el RA4.
