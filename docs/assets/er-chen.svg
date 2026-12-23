@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 60 880 360" role="img" aria-label="Diagrama E/R en notació de Chen" font-family="system-ui,sans-serif" font-size="15" fill="none" stroke="#1f2937" stroke-width="1.6">
+<rect y="60" width="880" height="360" rx="8" fill="#fff" stroke="none"/>
+<polyline points="110,215 250,215"/>
+<polyline points="250,215 400,215"/>
+<polyline points="400,215 560,215"/>
+<polyline points="560,215 730,215"/>
+<polyline points="110,215 60,130"/>
+<polyline points="110,215 145,100"/>
+<polyline points="110,215 110,310"/>
+<polyline points="400,215 330,120"/>
+<polyline points="400,215 410,95"/>
+<polyline points="400,215 490,125"/>
+<polyline points="400,215 400,300"/>
+<polyline points="560,215 510,330"/>
+<polyline points="560,215 608,312"/>
+<polyline points="730,215 680,120"/>
+<polyline points="730,215 780,100"/>
+<polyline points="730,215 835,140"/>
+<polyline points="700,235 700,330 715,360"/>
+<polyline points="765,235 790,330 765,360"/>
+<rect x="50.0" y="192.0" width="120" height="46" fill="#e0e7ff"/>
+<text x="110" y="220" text-anchor="middle" fill="#111827" stroke="none" font-weight="600">CURS</text>
+<polygon points="195.0,215 250,183.0 305.0,215 250,247.0" fill="#ccfbf1"/>
+<polygon points="204.0,215 250,188.0 296.0,215 250,242.0"/>
+<text x="250" y="220" text-anchor="middle" fill="#111827" stroke="none" >té</text>
+<rect x="340.0" y="192.0" width="120" height="46" fill="#e0e7ff"/>
+<rect x="344.0" y="196.0" width="112" height="38"/>
+<text x="400" y="220" text-anchor="middle" fill="#111827" stroke="none" font-weight="600">EDICIÓ</text>
+<polygon points="492.0,215 560,179.0 628.0,215 560,251.0" fill="#ccfbf1"/>
+<text x="560" y="220" text-anchor="middle" fill="#111827" stroke="none" >s'inscriu</text>
+<rect x="665.0" y="192.0" width="130" height="46" fill="#e0e7ff"/>
+<text x="730" y="220" text-anchor="middle" fill="#111827" stroke="none" font-weight="600">PERSONA</text>
+<ellipse cx="60" cy="130" rx="34" ry="17" fill="#fff"/>
+<text x="60" y="135" text-anchor="middle" fill="#111827" stroke="none" text-decoration="underline">codi</text>
+<ellipse cx="145" cy="100" rx="35.0" ry="17" fill="#fff"/>
+<text x="145" y="105" text-anchor="middle" fill="#111827" stroke="none" >títol</text>
+<ellipse cx="110" cy="310" rx="35.0" ry="17" fill="#fff"/>
+<text x="110" y="315" text-anchor="middle" fill="#111827" stroke="none" >hores</text>
+<ellipse cx="330" cy="120" rx="34" ry="17" fill="#fff"/>
+<text x="330" y="125" text-anchor="middle" fill="#111827" stroke="none" text-decoration="underline">núm.</text>
+<ellipse cx="410" cy="95" rx="35.0" ry="17" fill="#fff"/>
+<text x="410" y="100" text-anchor="middle" fill="#111827" stroke="none" >inici</text>
+<ellipse cx="490" cy="125" rx="34" ry="17" fill="#fff"/>
+<text x="490" y="130" text-anchor="middle" fill="#111827" stroke="none" >fi</text>
+<ellipse cx="400" cy="300" rx="39.599999999999994" ry="17" fill="#fff"/>
+<text x="400" y="305" text-anchor="middle" fill="#111827" stroke="none" >places</text>
+<ellipse cx="508" cy="335" rx="62.599999999999994" ry="17" fill="#fff"/>
+<text x="508" y="340" text-anchor="middle" fill="#111827" stroke="none" >data d'alta</text>
+<ellipse cx="608" cy="312" rx="34" ry="17" fill="#fff"/>
+<text x="608" y="317" text-anchor="middle" fill="#111827" stroke="none" >nota</text>
+<ellipse cx="680" cy="120" rx="34" ry="17" fill="#fff"/>
+<text x="680" y="125" text-anchor="middle" fill="#111827" stroke="none" text-decoration="underline">id</text>
+<ellipse cx="780" cy="90" rx="34" ry="17" fill="#fff"/>
+<text x="780" y="95" text-anchor="middle" fill="#111827" stroke="none" >nom</text>
+<ellipse cx="835" cy="140" rx="39.599999999999994" ry="17" fill="#fff"/>
+<text x="835" y="145" text-anchor="middle" fill="#111827" stroke="none" >correu</text>
+<polygon points="675.0,365 740,330.0 805.0,365 740,400.0" fill="#ccfbf1"/>
+<text x="740" y="370" text-anchor="middle" fill="#111827" stroke="none" >tutoritza</text>
+<text x="182" y="206" text-anchor="middle" fill="#111827" stroke="none" >1</text>
+<text x="322" y="206" text-anchor="middle" fill="#111827" stroke="none" >N</text>
+<text x="475" y="206" text-anchor="middle" fill="#111827" stroke="none" >M</text>
+<text x="645" y="206" text-anchor="middle" fill="#111827" stroke="none" >N</text>
+<text x="692" y="300" text-anchor="end" fill="#111827" stroke="none" >1</text>
+<text x="692" y="318" text-anchor="end" fill="#111827" stroke="none" >tutor</text>
+<text x="792" y="300" text-anchor="start" fill="#111827" stroke="none" >N</text>
+<text x="792" y="318" text-anchor="start" fill="#111827" stroke="none" >tutoritzada</text>
+</svg>

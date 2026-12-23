@@ -1,0 +1,81 @@
+# 0372 · Gestió de bases de dades (ASIX1)
+
+**🌐 Web dels apunts: <https://diegogonzalez48.github.io/0372-Gestio-bases-dades/>**
+
+Apunts de teoria del mòdul **0372 (MP02) Gestió de bases de dades** del CFGS ASIX, perfil professional en ciberseguretat, 1r curs, organitzats per
+resultats d'aprenentatge (RA1–RA6) i activitats (A1–A9), amb PostgreSQL 18 i MariaDB 11.8 LTS.
+
+| Activitat | Tema | RA |
+| --- | --- | --- |
+| [Laboratori i normes](docs/laboratori.md) | Motors, eines, base `empresa` i normes | — |
+| [A1](docs/a1-sgbd.md) | Fitxers, bases de dades i SGBD | RA1 |
+| [A2](docs/a2-entitat-relacio.md) | Model entitat/relació | RA2 |
+| [A3](docs/a3-relacional.md) | Model relacional i normalització | RA2 |
+| [A4](docs/a4-ddl.md) | Disseny físic amb DDL | RA3 |
+| [A5](docs/a5-consultes.md) | Consultes sobre una taula i resums | RA4 |
+| [A6](docs/a6-composicions.md) | Composicions i subconsultes | RA4 |
+| [A7](docs/a7-transaccions.md) | Edició, transaccions i bloquejos | RA5 |
+| [A8](docs/a8-guions.md) | Guions SQL | RA5 |
+| [A9](docs/a9-copies.md) | Còpies, importació i migració | RA6 |
+| [Annex](docs/annex-historic.md) | De l'antic MP02 a 2026-27 | — |
+
+## Web
+
+El web es genera amb [Zensical](https://zensical.org/) (successor de Material for MkDocs, que llegeix el mateix
+`mkdocs.yml`) i es publica a GitHub Pages automàticament amb cada `push` a `main`.
+
+Per activar-ho la primera vegada: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## Treballar en local
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install --require-hashes -r requirements.txt
+zensical serve          # http://127.0.0.1:8000
+```
+
+Les pàgines són fitxers Markdown a `docs/`; el menú es defineix a `mkdocs.yml`.
+
+## Provar el SQL dels apunts
+
+Un comentari abans de cada bloc (`<!-- prova: pg ma -->`) diu en quins motors ha de funcionar o amb quin error ha de fallar. Amb el laboratori de
+[SQL-Segur](https://github.com/diegogonzalez48/SQL-Segur) clonat al costat i els clients `psql` i `mariadb` instal·lats:
+
+```bash
+python3 eines/prova.py ../SQL-Segur/exemples/base            # comprova
+python3 eines/prova.py --escriu ../SQL-Segur/exemples/base   # i torna a escriure els resultats mostrats
+```
+
+Crea i esborra una base que es diu `prova` a cada motor. Les ordres de connexió es canvien amb les variables `PG` i `MA`.
+
+## Manteniment
+
+El web és estàtic: el risc és a la cadena de construcció (Python, Zensical i les actions), no al servidor.
+Aquest repositori comparteix la plantilla de manteniment amb MP07, MP08, MP14, C037, C038, 0374, 0371 i 0378.
+
+| Component | Versió fixada | Fi de suport |
+| --- | --- | --- |
+| PostgreSQL (contingut) | 18 | 14/11/2030 |
+| MariaDB (contingut) | 11.8 LTS | 4/6/2028 |
+| Zensical (generador) | 0.1.5 (beta, MIT) | sense data; manté `mkdocs.yml` |
+| Python (CI) | 3.14 | 31/10/2030 |
+| Runner de GitHub Actions | `ubuntu-26.04` | 29/05/2031 |
+| Actions (checkout, setup-python, pages) | fixades per SHA | Node 24: 30/04/2028 |
+
+**Automàtic**
+
+- Dependabot obre cada dilluns una PR agrupada si hi ha versions noves (amb 7 dies d'espera).
+- El workflow *Auditoria de seguretat* passa `pip-audit` (PyPI i OSV) a cada *push*, PR i l'1 de cada mes, i revisa els enllaços externs.
+- El workflow *SQL dels apunts* executa el codi de les pàgines a PostgreSQL 18 i MariaDB 11.8, a cada canvi i l'1 de cada mes.
+- Cal tenir actives les alertes de Dependabot i el *secret scanning* amb *push protection* a *Settings → Advanced Security*.
+
+**Revisions manuals**: cada setembre, fusionar les PR pendents i revisar aquesta taula; abans de l'octubre de
+2030, passar a Python 3.15; abans del maig de 2031, canviar el runner a la següent LTS d'Ubuntu.
+
+### Actualitzar les dependències a mà
+
+```bash
+pip install pip-tools
+pip-compile --generate-hashes --strip-extras --allow-unsafe -o requirements.txt requirements.in
+pip-compile --generate-hashes --strip-extras --allow-unsafe -o .github/audit/requirements.txt .github/audit/requirements.in
+```
