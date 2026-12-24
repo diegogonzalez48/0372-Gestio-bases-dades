@@ -455,6 +455,161 @@ El **document** del diccionari hi afegeix el significat, que cap motor pot saber
 | prestecs | retorn | DATE | Sí | Dia que torna. Nul: encara és fora | 2026-01-24 | No |
 | socis | correu | VARCHAR(100) | Sí | Adreça per a avisos. Nul: no en té | berta@example.org | Sí |
 
+## Aprofundiment
+
+### El tipus canvia el resultat
+
+Se suma 0,1 un milió de vegades. Hauria de donar 100 000:
+
+| Tipus | Resultat |
+| --- | --- |
+| `REAL` | **100 958,34** |
+| `DOUBLE PRECISION` | 100 000,000 001 332 88 |
+| `NUMERIC` | 100 000,0 |
+
+Amb `REAL`, l'error és de gairebé 1 000 €. Els diners, **sempre** en `NUMERIC`.
+
+<!-- prova: pg falla=22003 ma falla=1264 -->
+```sql title="Un enter que no hi cap: error, i no un número negatiu"
+CREATE TABLE comptador (n SMALLINT);
+INSERT INTO comptador VALUES (40000);
+```
+
+### L'hora que passa dues vegades
+
+La matinada del 31 d'octubre de 2027 s'endarrereix el rellotge. Dos accessos separats per una hora, desats a PostgreSQL:
+
+| Instant real (UTC) | `TIMESTAMPTZ`, vist des de Madrid | `TIMESTAMP` sense zona |
+| --- | --- | --- |
+| 00:30 | 02:30:00**+02** | 02:30:00 |
+| 01:30 | 02:30:00**+01** | 02:30:00 |
+
+Sense zona, les dues files són **iguals**: no es pot saber quina va anar primer ni calcular quant de temps ha passat. Per a registres, torns i facturació per hores, amb zona. Per a una data de naixement o un horari («obrim a les 9»), sense.
+
+### «Coll» i «CÒLL» són el mateix?
+
+| Motor i ordenació | Dos socis «Coll» i «CÒLL» amb `UNIQUE` |
+| --- | --- |
+| MariaDB, `utf8mb4_general_ci` | `ERROR 1062: Duplicate entry` |
+| PostgreSQL, per defecte | S'accepten: són textos diferents |
+
+I en ordenar, a PostgreSQL:
+
+| Ordenació | Resultat |
+| --- | --- |
+| `"C"` (codi dels caràcters) | Berta · col · zebra · Òscar · àrea |
+| `"ca-x-icu"` (català) | àrea · Berta · col · Òscar · zebra |
+
+Qui migra d'un motor a l'altre ho descobreix quan una cerca que abans trobava «Òscar» escrivint «oscar» deixa de fer-ho.
+
+### Una taula, de zero, amb totes les regles
+
+Requisit: *«Reserves d'aules. Una aula no pot tenir dues reserves el mateix dia i la mateixa franja. Les franges són de l'1 al 6. El motiu és obligatori, no pot ser buit. Si s'elimina una aula, les seves reserves també. L'import és zero o més.»*
+
+<!-- prova: pg ma -->
+```sql
+CREATE TABLE aules (
+    codi      VARCHAR(5) PRIMARY KEY,
+    capacitat SMALLINT NOT NULL,
+    CONSTRAINT aules_capacitat_ck CHECK (capacitat BETWEEN 1 AND 200)
+);
+CREATE TABLE reserves (
+    id     INTEGER PRIMARY KEY,
+    aula   VARCHAR(5) NOT NULL,
+    dia    DATE NOT NULL,
+    franja SMALLINT NOT NULL,
+    motiu  VARCHAR(100) NOT NULL,
+    import NUMERIC(6,2) DEFAULT 0 NOT NULL,
+    CONSTRAINT reserves_aula_fk   FOREIGN KEY (aula) REFERENCES aules (codi) ON DELETE CASCADE,
+    CONSTRAINT reserves_ocupada_uk UNIQUE (aula, dia, franja),
+    CONSTRAINT reserves_franja_ck CHECK (franja BETWEEN 1 AND 6),
+    CONSTRAINT reserves_motiu_ck  CHECK (TRIM(motiu) <> ''),
+    CONSTRAINT reserves_import_ck CHECK (import >= 0)
+);
+INSERT INTO aules VALUES ('B12', 30), ('LAB1', 20);
+INSERT INTO reserves (id, aula, dia, franja, motiu) VALUES (1, 'B12', '2027-02-01', 3, 'Claustre');
+```
+
+I una prova que ha de **fallar** per cada regla:
+
+<!-- prova: pg falla=23505 ma falla=1062 -->
+```sql title="La mateixa aula, dia i franja"
+INSERT INTO reserves (id, aula, dia, franja, motiu) VALUES (2, 'B12', '2027-02-01', 3, 'Examen');
+```
+
+<!-- prova: pg falla=23514 ma falla=4025 -->
+```sql title="Un motiu fet només d'espais"
+INSERT INTO reserves (id, aula, dia, franja, motiu) VALUES (3, 'B12', '2027-02-01', 4, '   ');
+```
+
+<!-- prova: pg falla=23503 ma falla=1452 -->
+```sql title="Una aula que no existeix"
+INSERT INTO reserves (id, aula, dia, franja, motiu) VALUES (4, 'Z99', '2027-02-01', 4, 'Taller');
+```
+
+Els **noms** de les restriccions es veuen a l'error: `reserves_ocupada_uk` s'explica sol; `reserves_aula_dia_franja_key`, una mica menys; `SYS_C0011832`, gens.
+
+### Canviar una taula amb dades a dins
+
+Afegir una columna obligatòria a una taula plena falla, perquè les files que ja hi ha no en tenen valor. Es fa en **tres passos**:
+
+<!-- prova: pg ma -->
+```sql title="1 i 2: afegir-la opcional i omplir-la"
+ALTER TABLE reserves ADD COLUMN persona VARCHAR(60);
+UPDATE reserves SET persona = 'Consergeria' WHERE persona IS NULL;
+```
+
+<!-- prova: pg -->
+```sql title="3: ara sí, obligatòria (PostgreSQL)"
+ALTER TABLE reserves ALTER COLUMN persona SET NOT NULL;
+```
+
+Per reanomenar una columna sense aturar l'aplicació també es fa per etapes: es crea la nova, s'escriu a totes dues, es copien les dades antigues, es canvien les lectures i, setmanes després, s'elimina la vella.
+
+### Triar tipus: deu casos
+
+| Dada | Tipus | Error habitual |
+| --- | --- | --- |
+| Telèfon | `VARCHAR(20)` | `INTEGER`: perd el zero i el `+34` |
+| Codi postal | `CHAR(5)` | `INTEGER`: `08221` es converteix en 8221 |
+| Import | `NUMERIC(10,2)` | `REAL` |
+| Percentatge | `NUMERIC(5,2)` | `NUMERIC(4,2)`: no hi cap 100,00 |
+| Data de naixement | `DATE` | Desar l'**edat**, que canvia sola |
+| Moment d'un accés | `TIMESTAMPTZ` | `VARCHAR` amb format propi |
+| IP | `INET`, o `VARCHAR(45)` | `VARCHAR(15)`: no hi cap una IPv6 |
+| Contrasenya | `VARCHAR(255)`, amb el **resum** | Desar-la llegible |
+| Estat amb tres valors | `VARCHAR(10)` amb `CHECK` | Text lliure: «Obert», «obert», «OBERT» |
+| Foto | Ruta en `VARCHAR`, fitxer a fora | `BYTEA` de 5 MB per fila |
+
+## Exercicis resolts
+
+??? example "1. Quant ocuparà?"
+    Una taula de 3 milions de files amb un enter, una data, un `NUMERIC` de 6 octets i un text de 30 lletres de mitjana. Uns 28 octets de capçalera per fila.
+
+    4 + 4 + 6 + 31 + 28 = 73 octets, que amb l'alineació són uns 80. 3 000 000 × 80 = **240 MB**. Amb dos índexs d'uns 65 MB cadascun, prop de **370 MB**. És una estimació: es comprova carregant 100 000 files i mirant la mida real.
+
+??? example "2. Quina acció referencial?"
+    a) Línies d'una comanda si s'elimina la comanda. b) Factures si s'elimina el client. c) Llibres si s'elimina l'editorial i es vol conservar el llibre. d) Sessions si s'elimina l'usuari.
+
+    a) `CASCADE`. b) `RESTRICT` o `NO ACTION`: les factures s'han de conservar per llei. c) `SET NULL`. d) `CASCADE`. Abans de posar `CASCADE`, pregunta't: si algú s'equivoca, quant desapareix?
+
+??? example "3. Corregeix el DDL"
+    ```sql
+    CREATE TABLE Order (
+      Id INT,
+      Data VARCHAR(10),
+      Client VARCHAR(50) REFERENCES clients(nom),
+      Total FLOAT
+    );
+    ```
+
+    `Order` és una paraula reservada; `Id` no és clau primària; `Data` hauria de ser `DATE`; la clau forana apunta a un **nom**, que es pot repetir i canviar, i no a l'identificador; `Total` és aproximat. I cap columna és `NOT NULL`.
+
+??? example "4. `CHECK` que no protegeix"
+    `CHECK (descompte < preu)` i s'insereix un producte amb `descompte = 5` i `preu` nul. Entra? Com s'evita?
+
+    **Sí**, perquè 5 < nul és desconegut i un `CHECK` només rebutja el que és fals. Cal `NOT NULL` a les dues columnes, o `CHECK (preu IS NOT NULL AND descompte < preu)`.
+
 ## Per repassar
 
 ??? question "1. Quins valors admet `NUMERIC(4,2)`?"

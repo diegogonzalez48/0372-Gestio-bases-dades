@@ -650,6 +650,247 @@ ORDER BY categoria, posicio;
 
 `ROW_NUMBER` numera sense repetir; `RANK` deixa forats després d'un empat; `DENSE_RANK`, no.
 
+## Aprofundiment
+
+### La suma que surt doble
+
+«Quant valen els llibres, i quants autors tenen?» Sembla que n'hi ha prou amb una composició:
+
+<!-- prova: pg ma -->
+```sql title="Malament"
+SELECT SUM(l.preu) AS valor, COUNT(*) AS autors
+FROM llibres l JOIN autories a ON a.llibre_id = l.id;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ valor  | autors
+--------+--------
+ 239.40 |      8
+(1 row)
+```
+
+El valor correcte és 200,40. *Tallafocs i VPN* té dues autores, surt **dues vegades** i els seus 39 € s'han sumat dos cops. No hi ha cap error ni cap avís.
+
+<!-- prova: pg ma -->
+```sql title="Bé: es resumeix abans de compondre"
+SELECT SUM(l.preu) AS valor, SUM(a.n) AS autors
+FROM llibres l
+JOIN (SELECT llibre_id, COUNT(*) AS n FROM autories GROUP BY llibre_id) a ON a.llibre_id = l.id;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ valor  | autors
+--------+--------
+ 200.40 |      8
+(1 row)
+```
+
+Regla: abans de sumar després d'un `JOIN`, pregunta't si una fila de la taula que sumes pot sortir **més d'una vegada**. `SUM(DISTINCT preu)` no és la solució: esborraria també dos llibres diferents que valen igual.
+
+### La condició que anul·la el `LEFT JOIN`
+
+«Tots els socis, amb els préstecs de març»:
+
+<!-- prova: pg ma -->
+```sql title="Malament: al WHERE"
+SELECT s.nom, p.id AS prestec
+FROM socis s LEFT JOIN prestecs p ON p.soci_id = s.id
+WHERE p.sortida >= '2026-03-01'
+ORDER BY s.nom, p.id;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+    nom    | prestec
+-----------+---------
+ Ivet Mora |       5
+ Ivet Mora |       6
+(2 rows)
+```
+
+<!-- prova: pg ma -->
+```sql title="Bé: a l'ON"
+SELECT s.nom, p.id AS prestec
+FROM socis s LEFT JOIN prestecs p ON p.soci_id = s.id AND p.sortida >= '2026-03-01'
+ORDER BY s.nom, prestec;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+    nom     | prestec
+------------+---------
+ Berta Coll |
+ Hugo Pons  |
+ Ivet Mora  |       5
+ Ivet Mora  |       6
+ Quim Lara  |
+(5 rows)
+```
+
+Als socis sense préstec, `p.sortida` és nul, `NULL >= …` no és cert i el `WHERE` els treu: la composició externa s'ha convertit en interna sense dir res.
+
+### Els que ho tenen **tot**
+
+«Quins socis han agafat tots els llibres de dades?» És la **divisió** de l'àlgebra relacional, i es fa comptant:
+
+<!-- prova: pg ma -->
+```sql
+INSERT INTO prestecs VALUES (20, 7, 2, '2026-04-01', '2026-04-10');
+
+SELECT s.nom
+FROM socis s
+JOIN prestecs p ON p.soci_id = s.id
+JOIN llibres l  ON l.id = p.llibre_id AND l.categoria = 'dades'
+GROUP BY s.id, s.nom
+HAVING COUNT(DISTINCT l.id) = (SELECT COUNT(*) FROM llibres WHERE categoria = 'dades');
+```
+
+<!-- sortida -->
+```text title="Resultat"
+    nom
+-----------
+ Hugo Pons
+(1 row)
+```
+
+El `DISTINCT` és imprescindible: qui ha agafat dues vegades el mateix llibre en tindria dos sense tenir-los tots. El mateix esquema serveix per a «equips que tenen tots els pedaços» o «alumnes amb totes les pràctiques lliurades».
+
+### El primer de cada grup, i el canvi respecte a l'anterior
+
+<!-- prova: pg ma -->
+```sql title="Dies entre un préstec i el següent de cada llibre"
+SELECT llibre_id, sortida,
+       LAG(sortida) OVER (PARTITION BY llibre_id ORDER BY sortida) AS anterior,
+       ROW_NUMBER() OVER (PARTITION BY llibre_id ORDER BY sortida DESC) AS ordre
+FROM prestecs
+WHERE llibre_id = 2
+ORDER BY sortida;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ llibre_id |  sortida   |  anterior  | ordre
+-----------+------------+------------+-------
+         2 | 2026-01-10 |            |     3
+         2 | 2026-02-03 | 2026-01-10 |     2
+         2 | 2026-03-12 | 2026-02-03 |     1
+(3 rows)
+```
+
+`ordre = 1` marca l'últim préstec de cada llibre. Com que les funcions de finestra es calculen **després** del `WHERE`, per filtrar-les cal una subconsulta o un `WITH`.
+
+### Total acumulat
+
+<!-- prova: pg ma -->
+```sql
+SELECT any_pub, titol, preu, SUM(preu) OVER (ORDER BY any_pub, id) AS acumulat
+FROM llibres
+WHERE preu IS NOT NULL
+ORDER BY any_pub, id
+FETCH FIRST 4 ROWS ONLY;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ any_pub |          titol           | preu  | acumulat
+---------+--------------------------+-------+----------
+    2012 | El model relacional      | 24.00 |    24.00
+    2018 | Introducció a les xarxes | 32.50 |    56.50
+    2020 | Tallafocs i VPN          | 39.00 |    95.50
+    2021 | SQL pas a pas            | 28.00 |   123.50
+(4 rows)
+```
+
+### Escriure la condició perquè l'índex serveixi
+
+Un milió de files a PostgreSQL, amb un índex sobre `dia`. Totes dues consultes tornen les mateixes 7 000 files:
+
+| Condició | Temps |
+| --- | --- |
+| `TO_CHAR(dia, 'YYYY-MM-DD') BETWEEN '2021-01-01' AND '2021-01-14'` | **256 ms** |
+| `dia >= '2021-01-01' AND dia < '2021-01-15'` | **0,8 ms** |
+
+A la primera, la columna és dins d'una funció: l'índex està ordenat per `dia` i no pel resultat de la funció. La segona forma, amb l'extrem final **exclòs**, a més és correcta si algun dia la columna porta hora. `BETWEEN '2021-01-01' AND '2021-01-14'` perdria tot el que passa el dia 14 després de mitjanit.
+
+### Com es llegeix una consulta llarga
+
+1. Comença pel `FROM`: quina taula mana i què s'hi afegeix.
+2. A cada composició: **quantes files** pot aportar per cada una d'abans?
+3. `WHERE`: què es treu.
+4. `GROUP BY`: què representa **una fila** del resultat.
+5. `SELECT`: només ara.
+
+Per escriure-la, el mateix ordre: s'afegeix una taula, s'executa, es mira el recompte, i llavors la següent. Si el recompte puja sense que ho esperis, ja has trobat l'error.
+
+## Exercicis resolts
+
+??? example "1. Tradueix a SQL"
+    a) Títol i preu dels tres llibres més cars. b) Categories amb un preu mitjà superior a 30 €. c) Socis que mai han agafat cap llibre de xarxes.
+
+    <!-- prova: pg ma -->
+    ```sql title="a"
+    SELECT titol, preu FROM llibres WHERE preu IS NOT NULL ORDER BY preu DESC, titol FETCH FIRST 3 ROWS ONLY;
+    ```
+
+    <!-- prova: pg ma -->
+    ```sql title="b"
+    SELECT categoria, ROUND(AVG(preu), 2) AS mitjana FROM llibres GROUP BY categoria HAVING AVG(preu) > 30 ORDER BY categoria;
+    ```
+
+    <!-- prova: pg ma -->
+    ```sql title="c"
+    SELECT nom FROM socis s
+    WHERE NOT EXISTS (SELECT 1 FROM prestecs p JOIN llibres l ON l.id = p.llibre_id
+                      WHERE p.soci_id = s.id AND l.categoria = 'xarxes')
+    ORDER BY nom;
+    ```
+
+    <!-- sortida -->
+    ```text title="Resultat de c"
+        nom
+    ------------
+     Berta Coll
+     Quim Lara
+    (2 rows)
+    ```
+
+    A la **a**, sense `IS NOT NULL`, PostgreSQL posaria primer el llibre sense preu. A la **c**, un `JOIN` amb `categoria <> 'xarxes'` respondria una altra pregunta: «socis que n'han agafat algun que **no** és de xarxes».
+
+??? example "2. Quantes files?"
+    `llibres` té 7 files, `autories` 8 i `autors` 4 (un, sense cap llibre). Quantes en tornen? a) `llibres JOIN autories`; b) `autors LEFT JOIN autories`; c) `llibres CROSS JOIN autors`.
+
+    a) **8**: una per autoria. b) **9**: les 8 i l'autor sense llibres. c) 7 × 4 = **28**.
+
+??? example "3. Per què no surt?"
+    `SELECT nom FROM autors WHERE pais <> 'ES'` torna una fila, i n'hi ha dos que no són d'Espanya. On és l'altre?
+
+    L'Omar té el país **nul**: `NULL <> 'ES'` és desconegut. Si es volen també els desconeguts: `WHERE pais <> 'ES' OR pais IS NULL`, o l'operador `pais IS DISTINCT FROM 'ES'` a PostgreSQL.
+
+??? example "4. Percentatge sobre el total"
+    Quin percentatge dels préstecs és de cada soci?
+
+    <!-- prova: pg ma -->
+    ```sql
+    SELECT s.nom, COUNT(*) AS prestecs, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS percentatge
+    FROM prestecs p JOIN socis s ON s.id = p.soci_id
+    GROUP BY s.id, s.nom
+    ORDER BY prestecs DESC, s.nom;
+    ```
+
+    <!-- sortida -->
+    ```text title="Resultat"
+        nom     | prestecs | percentatge
+    ------------+----------+-------------
+     Hugo Pons  |        3 |        42.9
+     Berta Coll |        2 |        28.6
+     Ivet Mora  |        2 |        28.6
+    (3 rows)
+    ```
+
+    `SUM(COUNT(*)) OVER ()` suma els recomptes de tots els grups. S'escriu `100.0` i no `100`: a PostgreSQL, la divisió entre enters donaria zero.
+
 ## Per repassar
 
 ??? question "1. Per què `SELECT preu * 1.04 AS total … WHERE total > 30` dona error?"

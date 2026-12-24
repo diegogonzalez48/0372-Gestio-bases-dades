@@ -309,6 +309,222 @@ El principi val per a qualsevol llenguatge: **el codi i les dades viatgen per se
 - Capçalera amb propòsit, autoria, data, paràmetres i exemple d'ús.
 - Al control de versions, amb la resta del projecte.
 
+## Aprofundiment
+
+### Un guió complet: renovar préstecs
+
+Regla: es pot renovar si el llibre no s'ha tornat, el préstec no fa més de 21 dies i no s'ha renovat ja. El guió ho comprova **tot abans** de modificar.
+
+<!-- prova: pg -->
+```sql title="PostgreSQL"
+ALTER TABLE prestecs ADD COLUMN renovat BOOLEAN NOT NULL DEFAULT FALSE;
+
+DO $$
+DECLARE
+    c_dies CONSTANT INTEGER := 21;
+    v_avui DATE := DATE '2026-04-01';
+    v_p    prestecs%ROWTYPE;
+    v_id   INTEGER;
+BEGIN
+    FOREACH v_id IN ARRAY ARRAY[4, 5, 6, 99] LOOP
+        SELECT * INTO v_p FROM prestecs WHERE id = v_id FOR UPDATE;
+        IF NOT FOUND THEN
+            RAISE NOTICE 'Préstec %: no existeix', v_id;
+        ELSIF v_p.retorn IS NOT NULL THEN
+            RAISE NOTICE 'Préstec %: ja s''ha tornat', v_id;
+        ELSIF v_avui - v_p.sortida > c_dies THEN
+            RAISE NOTICE 'Préstec %: vençut fa % dies', v_id, v_avui - v_p.sortida - c_dies;
+        ELSE
+            UPDATE prestecs SET renovat = TRUE WHERE id = v_id;
+            RAISE NOTICE 'Préstec %: renovat', v_id;
+        END IF;
+    END LOOP;
+END $$;
+
+SELECT id, renovat FROM prestecs WHERE renovat;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ id | renovat
+----+---------
+  6 | t
+(1 row)
+```
+
+```text title="Missatges"
+NOTICE:  Préstec 4: vençut fa 24 dies
+NOTICE:  Préstec 5: ja s'ha tornat
+NOTICE:  Préstec 6: renovat
+NOTICE:  Préstec 99: no existeix
+```
+
+`FOR UPDATE` bloqueja la fila entre la comprovació i el canvi: ningú pot tornar el llibre just al mig. I cada branca **diu** què ha passat.
+
+### Un error que ho desfà tot, i un que no
+
+<!-- prova: pg -->
+```sql title="Cada fila en el seu subbloc: les bones es queden"
+CREATE TABLE entrada (linia INTEGER, titol TEXT, preu TEXT);
+INSERT INTO entrada VALUES (1, 'Python per a xarxes', '30.50'), (2, 'Sense nombre', 'gratis'), (3, 'Preu negatiu', '-4'), (4, 'IPv6 a fons', '27');
+CREATE TABLE rebutjades (linia INTEGER, codi TEXT, motiu TEXT);
+
+DO $$
+DECLARE
+    v_f entrada%ROWTYPE;
+BEGIN
+    FOR v_f IN SELECT * FROM entrada ORDER BY linia LOOP
+        BEGIN
+            INSERT INTO llibres VALUES (100 + v_f.linia, v_f.titol, 'nou', 2026, v_f.preu::NUMERIC);
+        EXCEPTION
+            WHEN invalid_text_representation OR check_violation THEN
+                INSERT INTO rebutjades VALUES (v_f.linia, SQLSTATE, v_f.titol);
+        END;
+    END LOOP;
+END $$;
+
+SELECT (SELECT COUNT(*) FROM llibres WHERE id > 100) AS entrades, r.* FROM rebutjades r ORDER BY linia;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ entrades | linia | codi  |    motiu
+----------+-------+-------+--------------
+        2 |     2 | 22P02 | Sense nombre
+        2 |     3 | 23514 | Preu negatiu
+(2 rows)
+```
+
+- Es capturen **només** els errors previstos. Un `WHEN OTHERS THEN NULL` amagaria un disc ple.
+- Cada `BEGIN … EXCEPTION` crea un punt de recuperació: útil per a centenars de files i car per a milions. Per a molts registres, és millor validar amb consultes en una taula intermèdia.
+
+### El mateix sense bucle
+
+<!-- prova: pg -->
+```sql title="Les files bones, amb una sola ordre"
+INSERT INTO llibres (id, titol, categoria, any_pub, preu)
+SELECT 200 + linia, titol, 'nou', 2026, preu::NUMERIC
+FROM entrada
+WHERE preu ~ '^[0-9]+(\.[0-9]{1,2})?$';
+SELECT COUNT(*) AS entrades FROM llibres WHERE id > 200;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ entrades
+----------
+        2
+(1 row)
+```
+
+### Injecció dins d'un guió
+
+<!-- prova: pg -->
+```sql title="El mateix valor, enganxat i com a paràmetre"
+DO $$
+DECLARE
+    v_text TEXT := 'x'' OR ''1''=''1';        -- el que escriu l'usuari: x' OR '1'='1
+    v_n INTEGER;
+BEGIN
+    EXECUTE 'SELECT COUNT(*) FROM socis WHERE nom = ''' || v_text || '''' INTO v_n;
+    RAISE NOTICE 'Enganxat: % socis', v_n;
+    EXECUTE 'SELECT COUNT(*) FROM socis WHERE nom = $1' INTO v_n USING v_text;
+    RAISE NOTICE 'Paràmetre: % socis', v_n;
+END $$;
+```
+
+```text title="Missatges"
+NOTICE:  Enganxat: 4 socis
+NOTICE:  Paràmetre: 0 socis
+```
+
+### Un guió que es pot repetir
+
+<!-- prova: pg ma -->
+```sql title="Executat dues vegades, el resultat és el mateix"
+CREATE TABLE IF NOT EXISTS idiomes (codi CHAR(2) PRIMARY KEY, nom VARCHAR(20) NOT NULL);
+INSERT INTO idiomes SELECT 'ca', 'català'  WHERE NOT EXISTS (SELECT 1 FROM idiomes WHERE codi = 'ca');
+INSERT INTO idiomes SELECT 'en', 'anglès'  WHERE NOT EXISTS (SELECT 1 FROM idiomes WHERE codi = 'en');
+CREATE TABLE IF NOT EXISTS idiomes (codi CHAR(2) PRIMARY KEY, nom VARCHAR(20) NOT NULL);
+INSERT INTO idiomes SELECT 'ca', 'català'  WHERE NOT EXISTS (SELECT 1 FROM idiomes WHERE codi = 'ca');
+SELECT COUNT(*) AS idiomes FROM idiomes;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ idiomes
+---------
+       2
+(1 row)
+```
+
+Compte amb `IF NOT EXISTS`: mira el **nom**, no el contingut. Si la taula ja hi és amb unes altres columnes, no fa res i no avisa.
+
+### El guió de cada nit
+
+```bash title="tanca-dia.sh"
+#!/usr/bin/env bash
+set -euo pipefail
+registre=/var/log/biblioteca/tanca-$(date +%F).log
+exec 9>/run/lock/tanca-dia.lock
+flock -n 9 || { echo "Ja n'hi ha un en marxa" >&2; exit 1; }
+
+psql -X -v ON_ERROR_STOP=1 -1 -v dia="$(date +%F)" -f /srv/guions/tanca-dia.sql biblioteca >"$registre" 2>&1 ||
+  { mail -s "ERROR al tancament" admin@example.org <"$registre"; exit 1; }
+```
+
+| Peça | Evita |
+| --- | --- |
+| `set -euo pipefail` | Continuar després d'un error |
+| `flock` | Dues execucions alhora si la d'ahir encara dura |
+| `ON_ERROR_STOP` i `-1` | Deixar la base a mitges |
+| `-v dia=` | Dependre de «avui» dins de l'SQL: es pot repetir el tancament d'un altre dia |
+| Correu amb el registre | Assabentar-se'n al cap d'un mes |
+
+La contrasenya no hi surt: és a `~/.pgpass`, amb permisos `600`.
+
+## Exercicis resolts
+
+??? example "1. Què hi ha malament?"
+    ```sql
+    DO $$
+    DECLARE id INTEGER := 3; total NUMERIC;
+    BEGIN
+        FOR i IN 1..3 LOOP total := total + i; END LOOP;
+        DELETE FROM socis WHERE id = id;
+    END $$;
+    ```
+
+    1. `total` no s'inicialitza: es queda **nul**. 2. `id` és alhora variable i columna: PostgreSQL ho atura per ambigu, però en un altre motor **buidaria la taula**. 3. No hi ha cap comprovació ni missatge. Correcció: `v_id`, `v_total NUMERIC := 0`, i mirar quantes files s'han esborrat amb `GET DIAGNOSTICS`.
+
+??? example "2. Bucle o ordre?"
+    a) Posar en majúscula tots els títols. b) Enviar una trucada a una API per cada préstec vençut. c) Esborrar 40 milions de registres antics sense bloquejar la taula. d) Calcular la mitjana per categoria.
+
+    a) **Ordre**. b) **Bucle**, i a l'aplicació, no a la base. c) **Bucle per lots** de, per exemple, 10 000 files, amb un `COMMIT` a cada volta. d) **Ordre**.
+
+??? example "3. Factorial amb límits"
+    Escriu un bloc que calculi el factorial d'`v_n` i rebutgi els negatius.
+
+    <!-- prova: pg falla=P0001 -->
+    ```sql
+    DO $$
+    DECLARE v_n INTEGER := -2; v_r NUMERIC := 1;
+    BEGIN
+        IF v_n < 0 THEN
+            RAISE EXCEPTION 'No hi ha factorial de %', v_n USING HINT = 'Ha de ser zero o més';
+        END IF;
+        FOR i IN 2..v_n LOOP v_r := v_r * i; END LOOP;
+        RAISE NOTICE '%! = %', v_n, v_r;
+    END $$;
+    ```
+
+    Amb `v_n := 0`, el bucle `2..0` no s'executa cap vegada i el resultat és 1, que és correcte. Provar els **límits** (−1, 0, 1) val més que provar el 5.
+
+??? example "4. S'ha aturat a la meitat"
+    Un guió de 12 ordres ha fallat a la vuitena. Com el fas perquè no torni a passar?
+
+    A PostgreSQL, `psql -1 -v ON_ERROR_STOP=1`: o tot o res. A MariaDB, si hi ha ordres DDL, no es poden desfer: s'escriu el guió **idempotent**, de manera que tornar-lo a executar completi el que falta. Als dos casos, abans es prova sobre una còpia.
+
 ## Per repassar
 
 ??? question "1. Què diferencia SQL d'un llenguatge procedimental?"

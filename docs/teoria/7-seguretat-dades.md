@@ -430,6 +430,174 @@ Els codis **SQLSTATE** són estàndard: cinc caràcters, i els dos primers indiq
 
 Mètode: situa l'hora, busca el **primer** error, llegeix les línies anteriors, copia el codi i consulta la documentació. Abans de compartir un registre, elimina'n les dades personals i les contrasenyes.
 
+## Aprofundiment
+
+### Tallar el corrent a mitja feina
+
+Prova real amb PostgreSQL. Hi ha 1 500 files confirmades i una transacció oberta que n'ha inserit una més. Es mata el servidor amb `kill -9`, que és el més semblant a estirar el cable. En tornar a engegar:
+
+```text title="Registre del servidor"
+LOG:  database system was interrupted; last known up at 2026-12-24 18:43:58 UTC
+LOG:  database system was not properly shut down; automatic recovery in progress
+LOG:  redo starts at 0/2000028
+LOG:  redo done at 0/3013040
+LOG:  database system is ready to accept connections
+```
+
+Files: **1 500**. Les confirmades hi són totes, i la que no ho estava ha desaparegut. No ha calgut cap còpia ni cap ordre: és feina del registre de transaccions.
+
+### Un `DELETE` sense `WHERE`, i tornar enrere
+
+El mateix servidor, amb una còpia física del matí i el registre arxivat:
+
+| Hora | Fet | Files |
+| --- | --- | --- |
+| 18:43:57 | Còpia física | 1 000 |
+| 18:43:58 | S'insereixen 500 files més | 1 500 |
+| 18:44:03 | Últim instant bo | 1 500 |
+| 18:44:04 | `DELETE` sense condició, confirmat | **0** |
+| | Recuperació fins a les 18:44:03 | **1 500** |
+
+```ini title="postgresql.conf del servidor recuperat"
+restore_command = 'cp /copies/wal/%f %p'
+recovery_target_time = '2026-12-24 18:44:03'
+recovery_target_action = 'promote'
+```
+
+```text
+LOG:  starting point-in-time recovery to 2026-12-24 18:44:03
+LOG:  recovery stopping before commit of transaction 733, time 2026-12-24 18:44:04
+```
+
+Una còpia nocturna hauria perdut les 500 files del dia. Es restaura en un **altre** servidor, es comprova i, si només s'ha espatllat una taula, se'n copia aquella: el que la resta ha fet després de l'error també val.
+
+### Quant ocupa i quant triga
+
+Taula d'un milió de files, a PostgreSQL:
+
+| Format | Mida | Temps de còpia |
+| --- | --- | --- |
+| Text (`-Fp`) | 56 MB | 0,5 s |
+| Personalitzat, comprimit (`-Fc`) | **27 MB** | 1,3 s |
+
+Restaurar-la amb la clau i un índex: 1,1 s. En aquesta mida, la còpia lògica és còmoda. Amb 1 TB, refer els índexs pot trigar **hores**, i llavors convé la física.
+
+### Una còpia trencada no avisa
+
+Es talla el fitxer de la còpia, com si s'hagués omplert el disc a mitja escriptura:
+
+| Comprovació | Resultat |
+| --- | --- |
+| El fitxer existeix | Sí |
+| Té data d'avui | Sí |
+| `pg_restore` | `error: could not read from input file: end of file` |
+
+Un guió que només mira que hi hagi un fitxer nou diria que tot va bé cada nit. Mínims d'una comprovació automàtica: **codi de sortida**, mida semblant a la d'ahir, resum desat i, un cop per setmana, restauració de debò amb un recompte.
+
+```bash title="copia.sh, amb el que s'ha de comprovar"
+set -euo pipefail
+f=/copies/biblioteca-$(date +%F).dump
+pg_dump -Fc biblioteca >"$f.part"            # si falla, el guió s'atura aquí
+pg_restore -l "$f.part" >/dev/null           # es pot llegir l'índex?
+mv "$f.part" "$f"                            # el nom definitiu, només si és bona
+sha256sum "$f" >"$f.sha256"
+```
+
+`pg_restore -l` llegeix l'índex de la còpia, que és al començament. És una comprovació ràpida i **no** suficient: només una restauració sencera ho demostra.
+
+### Importar un CSV brut
+
+<!-- prova: pg ma -->
+```sql title="1. Tot a una taula de text, sense regles"
+CREATE TABLE entrada_socis (linia INTEGER, nom VARCHAR(100), correu VARCHAR(100), alta VARCHAR(20));
+INSERT INTO entrada_socis VALUES
+  (2, 'Pau Serra', 'PAU@example.org', '2026-05-02'), (3, '', 'sense@example.org', '2026-05-02'),
+  (4, 'Mireia Font', 'berta@example.org', '2026-05-03'), (5, 'Joel Riba', 'joel@example.org', '03/05/2026'),
+  (6, 'Aina Vila', '', '2026-05-04');
+```
+
+<!-- prova: pg ma -->
+```sql title="2. Cada fila dolenta, amb el motiu"
+CREATE TABLE errors_socis AS
+SELECT linia,
+       CASE WHEN TRIM(nom) = '' THEN 'falta el nom'
+            WHEN alta NOT LIKE '____-__-__' THEN 'data amb un altre format'
+            WHEN LOWER(correu) IN (SELECT LOWER(correu) FROM socis WHERE correu IS NOT NULL) THEN 'correu ja registrat'
+       END AS motiu
+FROM entrada_socis;
+DELETE FROM errors_socis WHERE motiu IS NULL;
+SELECT * FROM errors_socis ORDER BY linia;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ linia |          motiu
+-------+--------------------------
+     3 | falta el nom
+     4 | correu ja registrat
+     5 | data amb un altre format
+(3 rows)
+```
+
+<!-- prova: pg ma -->
+```sql title="3. Les bones, netes, i el quadre final"
+INSERT INTO socis (id, nom, correu, alta)
+SELECT 100 + linia, TRIM(nom), NULLIF(LOWER(TRIM(correu)), ''), CAST(alta AS DATE)
+FROM entrada_socis e
+WHERE NOT EXISTS (SELECT 1 FROM errors_socis x WHERE x.linia = e.linia);
+
+SELECT (SELECT COUNT(*) FROM entrada_socis) AS llegides,
+       (SELECT COUNT(*) FROM socis WHERE id > 100) AS inserides,
+       (SELECT COUNT(*) FROM errors_socis) AS rebutjades;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ llegides | inserides | rebutjades
+----------+-----------+------------
+        5 |         2 |          3
+(1 row)
+```
+
+5 = 2 + 3. Si no quadra, hi ha files que s'han perdut pel camí. `NULLIF` converteix el text buit en nul: sense això, el **segon** soci sense correu fallaria per duplicat.
+
+### Un pla per a una empresa petita
+
+Base de 30 GB, activitat de 8 a 20 h, es pot perdre una hora i estar aturada quatre.
+
+| Element | Decisió | Compleix |
+| --- | --- | --- |
+| Còpia física completa | Cada nit | Base de la recuperació |
+| Registre arxivat | Contínuament, a un altre servidor | RPO d'1 h (de fet, minuts) |
+| Còpia lògica | Setmanal | Recuperar una sola taula, canviar de versió |
+| Fora de l'edifici | Diària, **xifrada** i immutable 30 dies | Incendi i segrest |
+| Conservació | 7 diàries, 4 setmanals, 12 mensuals | Errors que es veuen tard |
+| Prova | Mensual, amb cronòmetre | RTO de 4 h **demostrat** |
+
+30 GB a 100 MB/s són 5 minuts de còpia. Però l'RTO real inclou adonar-se'n, decidir, preparar un servidor, restaurar, refer el registre del dia i comprovar: per això s'assaja.
+
+## Exercicis resolts
+
+??? example "1. Quina còpia per a cada desastre?"
+    a) Algú esborra la taula `socis` a les 11 h. b) Es crema la sala. c) Es canvia de PostgreSQL 16 a 18. d) Un segrest xifra el servidor i la carpeta de còpies compartida.
+
+    a) **Física i registre**, fins a les 10.59. b) La còpia de **fora**. c) **Lògica**, o `pg_upgrade`, amb una còpia abans. d) La **immutable** o desconnectada. La carpeta compartida era accessible des del servidor: no comptava com a còpia a part.
+
+??? example "2. Diferencial o incremental"
+    La base té 100 GB i canvien 5 GB cada dia, sempre dades diferents. Completa el diumenge. Quant ocupa la còpia de dissabte en cada cas, i quant s'ha de llegir per restaurar el dissabte?
+
+    **Diferencial** del dissabte: 6 × 5 = 30 GB; per restaurar, 130 GB en **dos** fitxers. **Incremental**: 5 GB; per restaurar, 100 + 6 × 5 = 130 GB en **set** fitxers, i en falla prou amb un. A la setmana, les diferencials ocupen 5+10+15+20+25+30 = 105 GB i les incrementals, 30 GB.
+
+??? example "3. L'error del CSV"
+    `ERROR: invalid input syntax for type numeric: "12,50"` a la línia 834. Què ha passat i què fas?
+
+    El fitxer porta **coma decimal**. No es corregeix la línia 834 a mà: totes les altres deuen ser igual. Es carrega a una taula de text i es converteix amb `REPLACE(preu, ',', '.')`, després de comprovar que no hi ha punts de milers: `1.234,50` donaria `1.234.50`.
+
+??? example "4. La migració que perd accents"
+    Després de migrar, «Núria» surt «NÃºria» en unes files i bé en unes altres. Causa i solució?
+
+    Una part de les dades s'ha llegit amb una **codificació** diferent de la real, probablement un dels fitxers. La correcció bona és tornar a importar aquell fitxer amb la codificació correcta. Arreglar-ho amb `REPLACE` lletra a lletra és l'últim recurs, i si s'aplica a files que ja estaven bé, les espatlla.
+
 ## Per repassar
 
 ??? question "1. El servidor es reinicia de cop. Es perd una transacció confirmada un segon abans?"

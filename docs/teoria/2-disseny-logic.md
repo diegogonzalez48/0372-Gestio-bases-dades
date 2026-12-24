@@ -1,5 +1,7 @@
 # 2. Disseny lògic de bases de dades
 
+<!-- base: biblioteca -->
+
 !!! abstract "Resultat d'aprenentatge"
     **RA2.** Dissenya models lògics normalitzats interpretant diagrames d'entitat/relació.
 
@@ -453,6 +455,178 @@ Model de fitxa:
 
 > **R-07.** Un llibre no pot tenir més d'un préstec sense retorn. *Taules:* prestecs. *Es comprova a:* base de dades (índex únic parcial). *Si no es compleix:* es
 > rebutja el préstec amb el missatge «Llibre no disponible».
+
+## Aprofundiment
+
+### Del formulari al diagrama
+
+Un taller mecànic porta aquest full:
+
+> **Full 1042** · 03/02/2027 · Matrícula 1234 BCD · Client: Joana Pi, 555 0123 · Feines: canvi d'oli (0,5 h, en Pol), frens davant (2 h, la Rut) · Peces: filtre ×1 a 12 €, pastilles ×2 a 35 €
+
+| El que es llegeix | Què és | Per què |
+| --- | --- | --- |
+| Full 1042 | Entitat **REPARACIÓ** | Té número, data i relacions |
+| Matrícula | Entitat **VEHICLE** | Torna altres vegades |
+| Client | Entitat **CLIENT** | Pot tenir diversos vehicles |
+| En Pol, la Rut | Entitat **MECÀNIC** | |
+| 0,5 h | Atribut de la **relació** mecànic–reparació | No és del Pol ni de la reparació, sinó de tots dos |
+| Filtre, pastilles | Entitat **PEÇA** | |
+| ×2 a 35 € | Atributs de la relació reparació–peça | El preu és el d'**aquell dia** |
+
+Preguntes que cal fer abans de dibuixar: un vehicle pot canviar de client? Si es ven, de qui són les reparacions antigues? Poden dos mecànics fer la mateixa feina? Cap formulari ho diu.
+
+Resultat relacional:
+
+- clients (**id**, nom, telefon)
+- vehicles (**matricula**, client_id → clients)
+- reparacions (**id**, matricula → vehicles, data)
+- mecanics (**id**, nom)
+- feines (**reparacio_id** → reparacions, **num**, descripcio, mecanic_id → mecanics, hores)
+- peces (**id**, nom, preu_actual)
+- peces_usades (**reparacio_id** → reparacions, **peca_id** → peces, quantitat, **preu_unitari**)
+
+`feines` és una entitat **feble**: la feina 1 només vol dir alguna cosa dins d'una reparació.
+
+### El preu que canvia el passat
+
+Si `peces_usades` no desés el preu i es consultés `peces.preu_actual`, pujar una tarifa canviaria **totes les factures antigues**. No és redundància: són dos fets, «quant val avui» i «quant es va cobrar».
+
+La mateixa trampa surt amb l'adreça d'enviament d'una comanda, l'IVA d'una factura i el nom del càrrec en un contracte.
+
+### Descompondre sense perdre ni inventar
+
+Partim d'una taula sense normalitzar:
+
+<!-- prova: pg ma -->
+```sql title="Una taula amb dependències parcials i transitives"
+CREATE TABLE tot (soci_id INT, soci VARCHAR(30), llibre_id INT, titol VARCHAR(40), editorial VARCHAR(20), telefon VARCHAR(10), sortida DATE);
+INSERT INTO tot VALUES
+  (1, 'Berta Coll', 2, 'SQL pas a pas', 'Node', '555 010', '2026-01-10'),
+  (2, 'Hugo Pons', 1, 'Introducció a les xarxes', 'Node', '555 010', '2026-01-12'),
+  (2, 'Hugo Pons', 2, 'SQL pas a pas', 'Node', '555 010', '2026-02-03'),
+  (3, 'Ivet Mora', 6, 'Tallafocs i VPN', 'Arrel', '555 020', '2026-03-01');
+
+CREATE TABLE d_socis AS SELECT DISTINCT soci_id, soci FROM tot;
+CREATE TABLE d_editorials AS SELECT DISTINCT editorial, telefon FROM tot;
+CREATE TABLE d_llibres AS SELECT DISTINCT llibre_id, titol, editorial FROM tot;
+CREATE TABLE d_prestecs AS SELECT DISTINCT soci_id, llibre_id, sortida FROM tot;
+```
+
+La comprovació: tornar a unir-ho ha de donar **exactament** les files de partida.
+
+<!-- prova: pg ma -->
+```sql
+SELECT (SELECT COUNT(*) FROM tot) AS original,
+       (SELECT COUNT(*) FROM d_prestecs p JOIN d_socis s ON s.soci_id = p.soci_id
+          JOIN d_llibres l ON l.llibre_id = p.llibre_id JOIN d_editorials e ON e.editorial = l.editorial) AS reunides;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ original | reunides
+----------+----------
+        4 |        4
+(1 row)
+```
+
+Una descomposició **dolenta**: separar (soci, editorial) i (editorial, llibre), que comparteixen una columna que no és clau de cap de les dues.
+
+<!-- prova: pg ma -->
+```sql title="Apareixen files que no han existit mai"
+SELECT COUNT(*) AS reunides
+FROM (SELECT DISTINCT soci_id, editorial FROM tot) a
+JOIN (SELECT DISTINCT editorial, llibre_id FROM tot) b ON a.editorial = b.editorial;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ reunides
+----------
+        5
+(1 row)
+```
+
+Hi havia quatre parelles soci–llibre i en surten cinc: la base diu que la Berta va agafar un llibre que no ha tocat mai. **Pèrdua** no vol dir que faltin files, sinó que ja no se sap quines són de debò.
+
+### Buscar dependències amb dades
+
+Les dades no poden **demostrar** una dependència, però sí **desmentir-la**. `editorial → telefon`?
+
+<!-- prova: pg ma -->
+```sql
+INSERT INTO tot VALUES (4, 'Quim Lara', 1, 'Introducció a les xarxes', 'Node', '555 011', '2026-04-02');
+SELECT editorial, COUNT(DISTINCT telefon) AS telefons
+FROM tot
+GROUP BY editorial
+HAVING COUNT(DISTINCT telefon) > 1;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ editorial | telefons
+-----------+----------
+ Node      |        2
+(1 row)
+```
+
+O bé l'editorial té dos telèfons i la dependència és falsa, o bé algú s'ha equivocat. La consulta diu on mirar; la resposta la té una persona. És la manera d'analitzar un full de càlcul heretat.
+
+### Cas complet de normalització
+
+`COMANDA (num, data, nif, client, codi_producte, producte, quantitat, preu, telefons_client)`
+
+| Pas | Què es veu | Resultat |
+| --- | --- | --- |
+| Dependències | num → data, nif · nif → client · codi → producte · (num, codi) → quantitat, preu | Clau: (num, codi) |
+| **1FN** | `telefons_client` en té diversos | telefons (**nif**, **telefon**) |
+| **2FN** | data i nif depenen només de num; producte, només de codi | comandes, productes, linies |
+| **3FN** | num → nif → client | clients (**nif**, client) |
+
+- clients (**nif**, client)
+- telefons (**nif** → clients, **telefon**)
+- comandes (**num**, data, nif → clients)
+- productes (**codi**, producte)
+- linies (**num** → comandes, **codi** → productes, quantitat, preu)
+
+`preu` es queda a `linies` perquè hem escrit la dependència amb (num, codi): és el preu **d'aquella comanda**. Si fos el de catàleg, dependria només de `codi`. La normalització és mecànica; decidir les dependències, no.
+
+### Clau natural o artificial
+
+| Candidata | Problema |
+| --- | --- |
+| DNI | Dada personal; hi ha persones sense, i es copiaria a totes les taules relacionades |
+| Correu | Canvia |
+| Matrícula | Un cotxe es pot tornar a matricular |
+| ISBN | Llibres antics sense; alguns repetits per error |
+| Codi de país ISO | Curt, estable i públic: **bona clau natural** |
+
+Amb clau artificial, l'altra **s'ha de declarar `UNIQUE`** igualment. Si no, la mateixa persona acabarà donada d'alta tres vegades amb tres identificadors diferents.
+
+## Exercicis resolts
+
+??? example "1. Cardinalitats"
+    Un hotel: les reserves són d'un client i poden incloure diverses habitacions; una habitació surt en moltes reserves. Cada estada té un preu per nit.
+
+    CLIENT (1,1)–(0,N) RESERVA; RESERVA (0,N)–(1,N) HABITACIÓ, és a dir **N:M**. El preu per nit és atribut de la **relació** reserva–habitació. Regla que no es pot dibuixar: una habitació no pot ser en dues reserves amb dates que se solapen.
+
+??? example "2. Passa'l a taules"
+    PROFESSOR *dirigeix* DEPARTAMENT (1:1; tot departament té director, no tot professor dirigeix) i PROFESSOR *pertany a* DEPARTAMENT (N:1, obligatòria).
+
+    - professors (**id**, nom, departament_id → departaments, **no nul**)
+    - departaments (**id**, nom, director_id → professors, **no nul i únic**)
+
+    La clau de «dirigeix» va a `departaments`, la banda obligatòria. Són referències **circulars**: per inserir la primera fila cal una restricció ajornable o deixar una de les dues nul·la un moment.
+
+??? example "3. En quina forma normal és?"
+    a) emprestits (**id**, soci, dies, tarifa, import) amb import = dies × tarifa. b) aules (**edifici**, **num**, capacitat, adreca_edifici). c) alumnes (**id**, nom, cp, poblacio), si cada codi postal és d'una sola població.
+
+    a) Hi ha un atribut **derivat**: import depèn de (dies, tarifa), que no són clau. No és en 3FN. b) `adreca_edifici` depèn només d'`edifici`: és en **1FN**. c) id → cp → poblacio: és en **2FN**. A la pràctica, el cas c sovint es deixa així expressament, i s'ha de documentar.
+
+??? example "4. Generalització"
+    PAGAMENT pot ser amb targeta (últims 4 dígits, autorització), per transferència (IBAN, referència) o en efectiu. Tots tenen data i import, i cada dia se sumen tots. Quina opció?
+
+    **Superentitat i subentitats**, o **una sola taula** amb `tipus` i `CHECK`, perquè la consulta principal els vol tots junts. Una taula per subtipus obligaria a fer `UNION` cada dia. Si es tria una sola taula, el `CHECK` ha de garantir que cada tipus té les seves columnes: `CHECK (tipus <> 'targeta' OR autoritzacio IS NOT NULL)`. El número sencer de la targeta **no es desa** mai.
 
 ## Per repassar
 

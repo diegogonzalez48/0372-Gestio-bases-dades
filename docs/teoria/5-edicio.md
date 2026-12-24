@@ -334,6 +334,205 @@ WHERE s.id IS NULL;
 La **integritat** és el compliment de les regles declarades: la base la pot garantir. La **consistència** és que les dades siguin coherents amb la realitat del negoci: que el total d'una
 factura sigui la suma de les línies. Aquesta depèn també que les transaccions estiguin ben delimitades.
 
+## Aprofundiment
+
+### Dues sessions, minut a minut
+
+Una entrada amb 1 al comptador de torns. La sessió B la llegeix, la sessió A hi suma 10 i confirma, i B la torna a llegir i hi suma 1. Provat a tots dos motors:
+
+| Pas | PostgreSQL `READ COMMITTED` | PostgreSQL `REPEATABLE READ` | MariaDB `REPEATABLE READ`, versions antigues | MariaDB 11.8, per defecte |
+| --- | --- | --- | --- | --- |
+| B llegeix | 1 | 1 | 1 | 1 |
+| A suma 10 i confirma | | | | |
+| B torna a llegir | **11** | 1 | 1 | 1 |
+| B suma 1 | 12 | **Error 40001** | **12** | **Error 1020** |
+
+- `READ COMMITTED` veu el canvi: és la **lectura no repetible**.
+- PostgreSQL, amb `REPEATABLE READ`, no deixa modificar una fila que ha canviat des de la fotografia: *could not serialize access due to concurrent update*.
+- MariaDB feia una cosa curiosa: llegia 1, en sumava 1 i obtenia **12**, perquè llegia la versió antiga i modificava la nova. Des de la 11.6.2 respon *Record has changed since last read* (variable `innodb_snapshot_isolation`).
+
+La conclusió pràctica: el **mateix nom** de nivell no vol dir el mateix a cada motor ni a cada versió, i una aplicació ha d'estar preparada per **repetir** la transacció.
+
+### Dues persones de guàrdia
+
+Regla: sempre hi ha d'haver algú de guàrdia. L'Anna i en Biel hi són. Tots dos, alhora, comproven que n'hi ha dues i es donen de baixa:
+
+| Nivell | Resultat a PostgreSQL i a MariaDB |
+| --- | --- |
+| `REPEATABLE READ` | Tots dos confirmen. De guàrdia: **ningú** |
+| `SERIALIZABLE` | Un confirma i l'altre rep un error `40001`. De guàrdia: 1 |
+
+Cadascun ha modificat una fila **diferent**: no hi ha cap conflicte d'escriptura, i la regla s'ha trencat igualment (*write skew*). Un `CHECK` tampoc no ho veu, perquè depèn de diverses files. Solucions: `SERIALIZABLE`, o bloquejar abans totes les files de la guàrdia amb `FOR UPDATE`.
+
+### Repetir quan toca
+
+```python title="El patró, en qualsevol llenguatge"
+for intent in range(5):
+    try:
+        with connexio.transaction():
+            dona_de_baixa(connexio, persona)     # tota la transacció, des del principi
+        break
+    except (SerializationFailure, DeadlockDetected):
+        time.sleep(0.05 * 2 ** intent)           # 50, 100, 200… ms
+else:
+    raise RuntimeError("Massa conflictes")
+```
+
+Es repeteix la transacció **sencera**, amb les lectures: les dades han canviat. I només aquests errors: repetir una clau duplicada donaria el mateix error cinc vegades.
+
+### Qui bloqueja qui
+
+```sql title="PostgreSQL"
+SELECT a.pid, pg_blocking_pids(a.pid) AS bloquejat_per, a.state, now() - a.xact_start AS fa, left(a.query, 50) AS consulta
+FROM pg_stat_activity a
+WHERE cardinality(pg_blocking_pids(a.pid)) > 0;
+```
+
+| Es veu | Vol dir | Què fer |
+| --- | --- | --- |
+| Qui bloqueja està `active` | Està treballant | Esperar, o mirar per què triga |
+| `idle in transaction` | Va fer un `BEGIN` i **se'n va anar** | Avisar; si cal, `pg_terminate_backend(pid)` |
+
+El segon cas és el més habitual: algú obre l'eina gràfica en mode manual, fa un `UPDATE`, i se'n va a dinar sense confirmar. S'evita amb `idle_in_transaction_session_timeout`. I perquè una ordre no esperi per sempre:
+
+```text
+SET lock_timeout = '1s';
+ERROR:  canceling statement due to lock timeout
+```
+
+### Files d'una en una o totes de cop
+
+Apujar un 5 % el preu de 200 000 productes, a PostgreSQL:
+
+| Manera | Temps |
+| --- | --- |
+| Un bucle amb 200 000 `UPDATE` | 1,43 s |
+| **Un sol** `UPDATE` | **0,51 s** |
+
+I això amb el bucle **dins** del servidor. Des d'una aplicació, cada ordre fa un viatge per la xarxa: amb 1 ms d'anada i tornada, 200 segons.
+
+Inserir 20 000 files:
+
+| Manera | Temps |
+| --- | --- |
+| 20 000 `INSERT`, cadascun confirmat | 2,73 s |
+| Els mateixos, en una transacció | 1,04 s |
+| `COPY` | **0,04 s** |
+
+### Un canvi massiu amb xarxa de seguretat
+
+<!-- prova: pg ma -->
+```sql title="Cada pas comprova l'anterior"
+START TRANSACTION;
+
+CREATE TABLE preus_abans AS SELECT id, preu FROM llibres WHERE categoria = 'xarxes';
+
+UPDATE llibres SET preu = ROUND(preu * 1.10, 2) WHERE categoria = 'xarxes' AND preu IS NOT NULL;
+
+SELECT l.id, a.preu AS abans, l.preu AS ara, ROUND(100 * (l.preu / a.preu - 1), 1) AS pujada
+FROM llibres l JOIN preus_abans a ON a.id = l.id
+ORDER BY l.id;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+ id | abans |  ara  | pujada
+----+-------+-------+--------
+  1 | 32.50 | 35.75 |   10.0
+  6 | 39.00 | 42.90 |   10.0
+(2 rows)
+```
+
+Si les xifres són bones, `COMMIT`; si no, `ROLLBACK`. Compte: a MariaDB, `CREATE TABLE` **confirma** la transacció oberta. En aquest motor, la còpia es crea abans de començar.
+
+<!-- prova: pg ma -->
+```sql
+COMMIT;
+```
+
+### Inserir o actualitzar
+
+<!-- prova: pg ma -->
+```sql title="Una taula de visites, amb la clau a la pàgina"
+CREATE TABLE visites (pagina VARCHAR(40) PRIMARY KEY, n INTEGER NOT NULL);
+INSERT INTO visites VALUES ('/', 10);
+```
+
+<!-- prova: pg -->
+```sql title="PostgreSQL"
+INSERT INTO visites VALUES ('/', 1), ('/llibres', 1)
+ON CONFLICT (pagina) DO UPDATE SET n = visites.n + excluded.n;
+SELECT * FROM visites ORDER BY pagina;
+```
+
+<!-- sortida -->
+```text title="Resultat"
+  pagina  | n
+----------+----
+ /        | 11
+ /llibres |  1
+(2 rows)
+```
+
+<!-- prova: ma -->
+```sql title="MariaDB"
+INSERT INTO visites VALUES ('/', 1), ('/llibres', 1)
+ON DUPLICATE KEY UPDATE n = n + VALUES(n);
+```
+
+És **una** ordre atòmica: dues sessions alhora no poden inserir dues vegades ni perdre cap suma.
+
+## Exercicis resolts
+
+??? example "1. La transferència"
+    Escriu les ordres per passar 50 € del compte 1 al 2, sense deixar cap compte en negatiu.
+
+    <!-- prova: pg ma -->
+    ```sql
+    CREATE TABLE comptes (id INTEGER PRIMARY KEY, saldo NUMERIC(8,2) NOT NULL CHECK (saldo >= 0));
+    INSERT INTO comptes VALUES (1, 80), (2, 10);
+
+    START TRANSACTION;
+    UPDATE comptes SET saldo = saldo - 50 WHERE id = 1;
+    UPDATE comptes SET saldo = saldo + 50 WHERE id = 2;
+    COMMIT;
+
+    SELECT * FROM comptes ORDER BY id;
+    ```
+
+    <!-- sortida -->
+    ```text title="Resultat"
+     id | saldo
+    ----+-------
+      1 | 30.00
+      2 | 60.00
+    (2 rows)
+    ```
+
+    El `CHECK` rebutja la primera ordre si no hi ha prou saldo. El programa ha de mirar que cada `UPDATE` ha tocat **una** fila: si el compte 2 no existeix, zero files no és cap error, i els diners desapareixerien.
+
+??? example "2. Quin nivell?"
+    a) Un informe llarg que fa tres consultes i els totals han de quadrar. b) Una web que mostra un article. c) Assignar l'última plaça d'un curs.
+
+    a) **`REPEATABLE READ`**: les tres veuen la mateixa fotografia. b) **`READ COMMITTED`**, el valor per defecte. c) No cal pujar de nivell: `UPDATE cursos SET places = places - 1 WHERE id = ? AND places > 0`, i mirar si ha tocat una fila.
+
+??? example "3. Neteja de duplicats"
+    La taula `contactes (id, correu)` té correus repetits. Conserva el més antic (id més petit).
+
+    ```sql
+    DELETE FROM contactes c
+    WHERE EXISTS (SELECT 1 FROM contactes x WHERE x.correu = c.correu AND x.id < c.id);
+
+    ALTER TABLE contactes ADD CONSTRAINT contactes_correu_uk UNIQUE (correu);
+    ```
+
+    La segona ordre és la important: sense la restricció, els duplicats tornaran. I abans d'eliminar, cal mirar si hi ha claus foranes que apunten als que marxen.
+
+??? example "4. Interbloqueig"
+    T1 fa `UPDATE` de la fila A i després de la B. T2, de la B i després de l'A. Com ho arregles sense canviar el nivell d'aïllament?
+
+    Que totes dues les toquin **en el mateix ordre**, per exemple per `id` ascendent. O bloquejar-les abans d'una tirada: `SELECT … WHERE id IN (A, B) ORDER BY id FOR UPDATE`.
+
 ## Per repassar
 
 ??? question "1. Un `INSERT` de 100 files falla per una clau repetida a l'última. Quantes n'hi ha entrat?"

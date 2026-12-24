@@ -319,6 +319,102 @@ Un fitxer continua sent millor opció per a dades petites, d'un sol programa i s
 A més de les funcions, compara la **política de versions** (quant de temps rep pegats), la llicència, la comunitat o el suport comercial, les eines de còpia, la
 compatibilitat amb les aplicacions i els coneixements de l'equip. Un SGBD sense suport és un risc de seguretat encara que funcioni.
 
+## Aprofundiment
+
+### Trobar un registre entre un milió
+
+Un fitxer de prova amb un milió de registres de 56 octets. Temps mitjà per trobar-ne un:
+
+| Manera | Temps | Què fa |
+| --- | --- | --- |
+| Seqüencial | **68 ms** | Llegeix des del principi |
+| Cerca binària, amb el fitxer ordenat | 0,019 ms | 19 comparacions de mitjana |
+| Accés directe, sabent la posició | **0,001 ms** | Un salt: (*n* − 1) × 56 |
+
+La cerca binària és unes 3 600 vegades més ràpida que la seqüencial. I la diferència **creix**: amb mil milions de registres, la seqüencial trigaria mil vegades més i la binària només faria deu comparacions més.
+
+### Dos programes, un fitxer
+
+Dos programes llegeixen un comptador, hi sumen 1 i el tornen a desar, mil vegades cadascun. Hauria de quedar 2 000.
+
+| On es desa | Valor final |
+| --- | --- |
+| En un fitxer | **20** |
+| En una taula, amb `UPDATE c SET n = n + 1` | **2 000** |
+
+Al fitxer, un programa trepitja l'altre: tots dos llegeixen el mateix número, i a vegades un el llegeix **buit** just quan l'altre l'està reescrivint. El resultat canvia a cada execució, i mai no surt cap missatge d'error. És el motiu número quatre de la llista de límits dels fitxers.
+
+### El camí d'una consulta
+
+`SELECT titol FROM llibres WHERE id = 6;`
+
+| Pas | Component | Què pot fallar |
+| --- | --- | --- |
+| 1 | Connexió i autenticació | `password authentication failed` |
+| 2 | Analitzador: sintaxi | `syntax error at or near "FORM"` |
+| 3 | Analitzador: noms, amb el **diccionari** | `relation "llibre" does not exist` |
+| 4 | Permisos | `permission denied for table llibres` |
+| 5 | Optimitzador: índex o taula sencera? | Tria malament si les estadístiques són velles |
+| 6 | Executor: demana la pàgina | La troba a la memòria o va al disc |
+| 7 | Resposta | — |
+
+Saber en quin pas falla estalvia feina: un error de permisos no s'arregla reescrivint la consulta.
+
+### Càlcul: quants octets?
+
+Un registre de llibre amb longitud fixa: identificador 4, títol 100, categoria 20, any 2 i preu 4 octets.
+
+- Registre: 4 + 100 + 20 + 2 + 4 = **130 octets**.
+- En una pàgina de 8 192 octets, 8 192 / 130 = 63,01: hi caben **63** registres sencers.
+- 50 000 llibres: 50 000 / 63 = 793,7 → **794 pàgines**, 6,2 MiB.
+- Buscar-ne un sense índex: de mitjana, 397 lectures. Amb un arbre de tres nivells: 3 lectures de l'índex i 1 de la taula.
+
+Si el títol mitjà té 25 lletres i no 100, amb longitud variable el registre baixa a uns 60 octets i tot ocupa menys de la meitat.
+
+### Quin model de dades: quatre casos
+
+| Cas | Tria | Raó |
+| --- | --- | --- |
+| Matrícules, assignatures i notes | **Relacional** | Relacions, regles i consultes que encara no es coneixen |
+| Sessions d'usuaris d'un web | **Clau-valor** | Es busca sempre per la clau i caduquen soles |
+| Temperatura de 400 sensors cada 10 s | **Sèries temporals** | 3,5 milions de mesures al dia: només s'afegeix i es resumeix |
+| «Qui coneix algú que conegui…» | **Grafs** | Camins de llargada variable |
+
+Començar per una relacional i canviar si es demostra que no n'hi ha prou és gairebé sempre l'opció assenyada. PostgreSQL, a més, admet JSON, vectors i sèries temporals amb extensions: un sol sistema per administrar.
+
+### El teorema CAP, en un exemple
+
+Una cadena té una base a Barcelona i una rèplica a Girona. Es talla la línia i un client de Girona vol comprar l'última unitat:
+
+| Decisió | Què passa | Quan s'escull |
+| --- | --- | --- |
+| **Coherència** | «Ara no podem confirmar la compra» | Bancs, estoc únic |
+| **Disponibilitat** | Es ven, i potser Barcelona també l'ha venut | Cistella, comentaris, «m'agrada» |
+
+No és una propietat del producte que s'hagi comprat, sinó una **decisió de negoci** per a cada operació.
+
+## Exercicis resolts
+
+??? example "1. Fitxer o SGBD?"
+    a) Els colors i la mida de lletra d'una aplicació. b) Les reserves d'aules de l'institut. c) Les notes d'una app de mòbil sense connexió. d) El registre d'accés d'un servidor web.
+
+    a) **Fitxer**: un programa, poques dades. b) **SGBD client/servidor**: molta gent alhora i regles (una aula, una reserva). c) **SGBD incrustat**, com SQLite. d) **Fitxer** seqüencial, perquè només s'hi afegeix; si s'ha de consultar sovint, es carrega en un sistema de registres.
+
+??? example "2. Quina col·lisió?"
+    Funció de dispersió: *clau mod 7*. Insereix 15, 22, 10, 8 i 21. On va cadascuna?
+
+    15 mod 7 = **1**; 22 mod 7 = **1** (col·lisió); 10 → **3**; 8 → **1** (una altra); 21 → **0**. A la posició 1 hi ha tres claus: buscar el 8 demana fins a tres comparacions. Una funció que reparteix malament converteix l'accés directe en seqüencial.
+
+??? example "3. Independència"
+    Digues si és lògica o física: a) es passa la base a un disc nou; b) s'afegeix la columna `idioma` i una aplicació antiga continua funcionant; c) es crea un índex; d) es parteix la taula `socis` en dues i es crea una **vista** amb el nom i les columnes d'abans.
+
+    a) **Física**. b) **Lògica**. c) **Física**. d) **Lògica**: l'esquema conceptual ha canviat i la vista ho amaga a les aplicacions.
+
+??? example "4. Una app que es connecta a la base"
+    Una empresa reparteix una aplicació d'escriptori que es connecta directament a la base per internet, amb usuari i contrasenya dins del programa. Quins problemes hi veus?
+
+    La contrasenya es pot treure del programa, i amb ella s'hi pot entrar **sense** l'aplicació i les seves comprovacions. El port de la base és obert a tothom. Canviar la contrasenya obliga a actualitzar tots els equips. Solució: **tres capes**, amb un servidor d'aplicacions que autentica cada persona i és l'únic que parla amb la base.
+
 ## Per repassar
 
 ??? question "1. Quina diferència hi ha entre esquema i instància?"
