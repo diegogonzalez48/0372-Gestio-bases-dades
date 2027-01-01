@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Ningú no toca els fitxers: tothom passa pel gestor</title>
+<desc id="d">L&#x27;aplicació web, l&#x27;eina gràfica i els guions parlen amb el SGBD. El SGBD comprova permisos, executa consultes i controla transaccions, i és l&#x27;únic que llegeix i escriu dades, índexs, diccionari i registre.</desc>
+<defs><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="428" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Ningú no toca els fitxers: tothom passa pel gestor</text>
+<rect x="50.0" y="65.0" width="200" height="54" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="150" y="88.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">Aplicació web</text>
+<text x="150" y="107.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">la fa servir la gent</text>
+<polyline points="150,121 150,158" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<text x="160" y="145" font-size="13" fill="#0b57a4" text-anchor="start" font-weight="600">SQL</text>
+<rect x="300.0" y="65.0" width="200" height="54" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="400" y="88.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">Eina gràfica</text>
+<text x="400" y="107.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">pgAdmin, DBeaver</text>
+<polyline points="400,121 400,158" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<text x="410" y="145" font-size="13" fill="#0b57a4" text-anchor="start" font-weight="600">SQL</text>
+<rect x="550.0" y="65.0" width="200" height="54" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="650" y="88.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">Guió</text>
+<text x="650" y="107.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">tasques de nit</text>
+<polyline points="650,121 650,158" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<text x="660" y="145" font-size="13" fill="#0b57a4" text-anchor="start" font-weight="600">SQL</text>
+<rect x="28" y="162" width="744" height="106" rx="12" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="42" y="185" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">SGBD</text>
+<rect x="50.0" y="199.0" width="200" height="54" rx="9" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="150" y="222.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Permisos</text>
+<text x="150" y="241.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">qui pot fer què</text>
+<rect x="300.0" y="199.0" width="200" height="54" rx="9" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="400" y="222.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Consultes</text>
+<text x="400" y="241.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">el camí més curt</text>
+<rect x="550.0" y="199.0" width="200" height="54" rx="9" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="650" y="222.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Transaccions</text>
+<text x="650" y="241.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">tot o res</text>
+<polyline points="120,270 120,300" fill="none" stroke="#a34700" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fa34700)" marker-start="url(#fa34700)"/>
+<path d="M82.0 313.0v34.0a38.0 8 0 0 0 76 0v-34.0" fill="#fdeedd" stroke="#a34700" stroke-width="2"/><ellipse cx="120" cy="313.0" rx="38.0" ry="8" fill="#ffffff" stroke="#a34700" stroke-width="2"/>
+<text x="120" y="376" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Dades</text>
+<text x="120" y="394" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">les taules</text>
+<polyline points="306,270 306,300" fill="none" stroke="#a34700" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fa34700)" marker-start="url(#fa34700)"/>
+<path d="M268.0 313.0v34.0a38.0 8 0 0 0 76 0v-34.0" fill="#fdeedd" stroke="#a34700" stroke-width="2"/><ellipse cx="306" cy="313.0" rx="38.0" ry="8" fill="#ffffff" stroke="#a34700" stroke-width="2"/>
+<text x="306" y="376" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Índexs</text>
+<text x="306" y="394" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">per buscar ràpid</text>
+<polyline points="492,270 492,300" fill="none" stroke="#6a3d9a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f6a3d9a)" marker-start="url(#f6a3d9a)"/>
+<path d="M454.0 313.0v34.0a38.0 8 0 0 0 76 0v-34.0" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="2"/><ellipse cx="492" cy="313.0" rx="38.0" ry="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="2"/>
+<text x="492" y="376" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Diccionari</text>
+<text x="492" y="394" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">què hi ha</text>
+<polyline points="680,270 680,300" fill="none" stroke="#b3261e" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fb3261e)" marker-start="url(#fb3261e)"/>
+<path d="M642.0 313.0v34.0a38.0 8 0 0 0 76 0v-34.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="2"/><ellipse cx="680" cy="313.0" rx="38.0" ry="8" fill="#ffffff" stroke="#b3261e" stroke-width="2"/>
+<text x="680" y="376" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Registre</text>
+<text x="680" y="394" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tots els canvis</text>
+<text x="400" y="420" font-size="14" fill="#17313a" text-anchor="middle" font-weight="600">Si algú copia o esborra els fitxers a mà, se salta els permisos i pot trencar la base.</text>
+</svg>

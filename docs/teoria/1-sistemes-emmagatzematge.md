@@ -43,11 +43,7 @@ per processar-ho tot (una nòmina, un registre d'esdeveniments) i dolents per bu
 **Fitxers indexats.** Al costat del fitxer de dades n'hi ha un altre, l'**índex**, amb la clau i la posició de cada registre, ordenat per clau. Com que és petit i
 està ordenat, s'hi busca molt de pressa. Els índexs actuals són arbres equilibrats (**arbre B+**): cada nivell descarta la major part de les claus que queden.
 
-```text
-                [ M ]                       Per trobar «Q»:
-              /       \                     1. Q és més gran que M → dreta
-        [ D | H ]    [ Q | T ]              2. Q hi és → posició 4096 del fitxer
-```
+[![Sense índex es llegeix fila per fila; amb un índex en arbre, la Q es troba en dos salts](../assets/images/index-arbre.svg){ width="800" loading=lazy }](../assets/images/index-arbre.svg)
 
 **Fitxers d'accés directe o *hash*.** Una funció transforma la clau en una posició: `posició = f(clau)`. Es troba el registre amb una sola lectura. Quan dues claus
 donen la mateixa posició hi ha una **col·lisió**, que cal resoldre desant-les encadenades o en una zona a part.
@@ -186,16 +182,7 @@ client qui hi té accés, quines dades hi posa i en quina regió es desen, que �
 Un **sistema gestor de bases de dades** (SGBD, *DBMS*) és el programari que permet definir, construir, manipular i compartir bases de dades. Cap aplicació toca els
 fitxers: tothom passa per l'SGBD.
 
-```text
-  Aplicació web    Eina gràfica    Guió
-        \               |           /
-         ▼              ▼          ▼
-     ┌───────────────  SGBD  ───────────────┐
-     │ permisos · consultes · transaccions  │
-     └───────────────────┬──────────────────┘
-                         ▼
-          dades · índexs · diccionari · registre
-```
+[![Aplicació, eina gràfica i guió parlen amb el SGBD, que és l'únic que toca dades, índexs, diccionari i registre](../assets/images/sgbd-al-mig.svg){ width="800" loading=lazy }](../assets/images/sgbd-al-mig.svg)
 
 ### Funcions
 

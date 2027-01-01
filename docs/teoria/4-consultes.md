@@ -30,6 +30,8 @@ Precaucions:
 
 ### Estructura completa
 
+[![SELECT s'escriu primer però s'executa després de FROM, WHERE, GROUP BY i HAVING](../assets/images/ordre-select.svg){ width="800" loading=lazy }](../assets/images/ordre-select.svg)
+
 ```text
 SELECT   [DISTINCT] expressions
 FROM     taula [composicions]

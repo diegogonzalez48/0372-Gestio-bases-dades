@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Les tres relacions, i on acaba cada clau</title>
+<desc id="d">Una relació un a molts es resol amb una clau forana al costat de molts. Una relació molts a molts necessita una taula nova. Una relació un a un porta una clau forana única.</desc>
+<defs></defs>
+<rect x="1" y="1" width="798" height="438" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Les tres relacions, i on acaba cada clau</text>
+<text x="28" y="76" font-size="20" fill="#0b57a4" text-anchor="start" font-weight="700">1:N</text>
+<text x="28" y="98" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">una editorial publica</text>
+<text x="28" y="115" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">molts llibres</text>
+<rect x="200" y="64" width="176" height="72" rx="6" fill="#ffffff" stroke="#0b57a4" stroke-width="1.8"/>
+<rect x="200" y="64" width="176" height="26" rx="6" fill="#0b57a4" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="288.0" y="82" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">editorial</text>
+<text x="210" y="109" font-size="12" fill="#00695c" text-anchor="start" font-weight="700">PK</text>
+<text x="242" y="109" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">id</text>
+<text x="242" y="130" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">nom</text>
+<rect x="560" y="64" width="176" height="72" rx="6" fill="#ffffff" stroke="#0b57a4" stroke-width="1.8"/>
+<rect x="560" y="64" width="176" height="26" rx="6" fill="#0b57a4" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="648.0" y="82" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">llibre</text>
+<text x="570" y="109" font-size="12" fill="#00695c" text-anchor="start" font-weight="700">PK</text>
+<text x="602" y="109" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">id</text>
+<text x="570" y="130" font-size="12" fill="#a34700" text-anchor="start" font-weight="700">FK</text>
+<text x="602" y="130" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">editorial_id</text>
+<polyline points="378,100 558,100" fill="none" stroke="#17313a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="390,92 390,108" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="544,100 558,91" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="544,100 558,109" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<text x="28" y="176" font-size="20" fill="#a34700" text-anchor="start" font-weight="700">N:M</text>
+<text x="28" y="198" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">un llibre té autors,</text>
+<text x="28" y="215" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">i un autor, llibres</text>
+<rect x="200" y="164" width="130" height="51" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.8"/>
+<rect x="200" y="164" width="130" height="26" rx="6" fill="#a34700" stroke="#a34700" stroke-width="1.8"/>
+<text x="265.0" y="182" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">llibre</text>
+<text x="210" y="209" font-size="12" fill="#00695c" text-anchor="start" font-weight="700">PK</text>
+<text x="242" y="209" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">id</text>
+<rect x="396" y="164" width="176" height="72" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.8"/>
+<rect x="396" y="164" width="176" height="26" rx="6" fill="#a34700" stroke="#a34700" stroke-width="1.8"/>
+<text x="484.0" y="182" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">llibre_autor</text>
+<text x="406" y="209" font-size="12" fill="#a34700" text-anchor="start" font-weight="700">FK</text>
+<text x="438" y="209" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">llibre_id</text>
+<text x="406" y="230" font-size="12" fill="#a34700" text-anchor="start" font-weight="700">FK</text>
+<text x="438" y="230" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">autor_id</text>
+<rect x="638" y="164" width="134" height="51" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.8"/>
+<rect x="638" y="164" width="134" height="26" rx="6" fill="#a34700" stroke="#a34700" stroke-width="1.8"/>
+<text x="705.0" y="182" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">autor</text>
+<text x="648" y="209" font-size="12" fill="#00695c" text-anchor="start" font-weight="700">PK</text>
+<text x="680" y="209" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">id</text>
+<polyline points="332,196 394,196" fill="none" stroke="#17313a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="342,188 342,204" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="380,196 394,187" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="380,196 394,205" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="574,196 636,196" fill="none" stroke="#17313a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="626,188 626,204" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="588,196 574,187" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="588,196 574,205" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<text x="484" y="254" font-size="13" fill="#a34700" text-anchor="middle" font-weight="600">taula nova: clau primària, les dues juntes</text>
+<text x="28" y="286" font-size="20" fill="#00695c" text-anchor="start" font-weight="700">1:1</text>
+<text x="28" y="308" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">un país té una capital</text>
+<rect x="200" y="274" width="176" height="51" rx="6" fill="#ffffff" stroke="#00695c" stroke-width="1.8"/>
+<rect x="200" y="274" width="176" height="26" rx="6" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="288.0" y="292" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">pais</text>
+<text x="210" y="319" font-size="12" fill="#00695c" text-anchor="start" font-weight="700">PK</text>
+<text x="242" y="319" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">id</text>
+<rect x="560" y="274" width="176" height="72" rx="6" fill="#ffffff" stroke="#00695c" stroke-width="1.8"/>
+<rect x="560" y="274" width="176" height="26" rx="6" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="648.0" y="292" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">capital</text>
+<text x="570" y="319" font-size="12" fill="#00695c" text-anchor="start" font-weight="700">PK</text>
+<text x="602" y="319" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">id</text>
+<text x="570" y="340" font-size="12" fill="#a34700" text-anchor="start" font-weight="700">FK</text>
+<text x="602" y="340" font-size="13" fill="#17313a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">pais_id  ÚNICA</text>
+<polyline points="378,306 558,306" fill="none" stroke="#17313a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="390,298 390,314" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="546,298 546,314" fill="none" stroke="#17313a" stroke-width="2" stroke-linejoin="round"/>
+<rect x="28" y="364" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="388" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">El costat amb tres potes vol dir «molts». La clau forana va sempre al costat de molts.</text>
+<text x="44" y="410" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Pregunta-ho dues vegades: una ocurrència d&#x27;aquí, amb quantes d&#x27;allà? I una d&#x27;allà, amb quantes d&#x27;aquí?</text>
+</svg>

@@ -64,6 +64,8 @@ abans de l'error.
 
 ### Objectius: RPO i RTO
 
+[![Amb la còpia de la nit es perden nou hores i quaranta minuts; amb els registres arxivats, molt poc](../assets/images/rpo-rto.svg){ width="800" loading=lazy }](../assets/images/rpo-rto.svg)
+
 | Mesura | Pregunta | Determina |
 | --- | --- | --- |
 | **RPO** (*Recovery Point Objective*) | Quantes dades ens podem permetre perdre, en temps? | Cada quant es copia |
