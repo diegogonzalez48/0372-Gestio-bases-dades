@@ -75,6 +75,8 @@ Una **relació** (o interrelació) és una associació entre entitats: `SOCI` *a
 
 ### Cardinalitat
 
+[![1:N amb una clau forana, N:M amb una taula nova i 1:1 amb una clau forana única](../assets/images/cardinalitat.svg){ width="800" loading=lazy }](../assets/images/cardinalitat.svg)
+
 La **cardinalitat** diu amb quantes ocurrències d'una entitat es pot relacionar una ocurrència de l'altra. S'expressa amb el mínim i el màxim.
 
 | Notació | Significat | Participació |

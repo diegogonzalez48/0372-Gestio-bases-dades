@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Una transacció acaba bé o no ha passat mai</title>
+<desc id="d">Una transacció activa passa a parcialment confirmada després de l&#x27;última ordre i a confirmada quan s&#x27;escriu al registre. Si hi ha un error o una fallada passa a fallida i després a avortada, amb tots els canvis desfets.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="418" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Una transacció acaba bé o no ha passat mai</text>
+<rect x="35.0" y="84.0" width="190" height="72" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.8"/>
+<text x="130" y="116.25" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700">Activa</text>
+<text x="130" y="135.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">s&#x27;executen les ordres</text>
+<rect x="305.0" y="84.0" width="190" height="72" rx="9" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.8"/>
+<text x="400" y="116.25" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">Parcialment</text>
+<text x="400" y="135.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">confirmada</text>
+<rect x="575.0" y="84.0" width="190" height="72" rx="9" fill="#00695c" stroke="#00695c" stroke-width="1.8"/>
+<text x="670" y="116.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Confirmada</text>
+<text x="670" y="135.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">ja no es pot perdre</text>
+<polyline points="227,120 302,120" fill="none" stroke="#17313a" stroke-width="3" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<text x="264" y="76" font-size="13" fill="#17313a" text-anchor="middle" font-weight="600">última ordre</text>
+<polyline points="497,120 572,120" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<text x="534" y="76" font-size="13" fill="#00695c" text-anchor="middle" font-weight="600">escrita al registre</text>
+<rect x="169.0" y="230.0" width="190" height="64" rx="9" fill="#fdeedd" stroke="#a34700" stroke-width="1.8"/>
+<text x="264" y="258.25" font-size="15" fill="#a34700" text-anchor="middle" font-weight="700">Fallida</text>
+<text x="264" y="277.25" font-size="13" fill="#17313a" text-anchor="middle" font-weight="400">no pot continuar</text>
+<rect x="455.0" y="230.0" width="210" height="64" rx="9" fill="#b3261e" stroke="#b3261e" stroke-width="1.8"/>
+<text x="560" y="258.25" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">Avortada</text>
+<text x="560" y="277.25" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="400">canvis desfets</text>
+<polyline points="130,158 130,262 166,262" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<text x="142" y="198" font-size="13" fill="#a34700" text-anchor="start" font-weight="600">error o</text>
+<text x="142" y="216" font-size="13" fill="#a34700" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ROLLBACK</text>
+<polyline points="400,158 400,196 290,196 290,228" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<text x="412" y="190" font-size="13" fill="#a34700" text-anchor="start" font-weight="600">fallada abans d&#x27;escriure</text>
+<polyline points="361,262 453,262" fill="none" stroke="#b3261e" stroke-width="3" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<text x="406" y="250" font-size="13" fill="#b3261e" text-anchor="middle" font-weight="600">desfer</text>
+<rect x="28" y="320" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="344" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Transferència de 50 €: treure&#x27;ls d&#x27;un compte i posar-los a l&#x27;altre. Si falla al mig, no s&#x27;ha tret res.</text>
+<text x="44" y="366" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">El motor respon «COMMIT» quan el canvi ja és al registre del disc. Si se&#x27;n va el corrent un segon després,</text>
+<text x="44" y="388" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">en tornar a engegar el refà. És la D d&#x27;ACID: durabilitat.</text>
+</svg>

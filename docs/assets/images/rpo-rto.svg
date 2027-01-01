@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Què es perd i quant es triga a tornar</title>
+<desc id="d">Còpia a les 2, error a les 11:40 i servei recuperat a les 13. El temps entre la darrera dada recuperable i l&#x27;error és l&#x27;RPO; el temps fins a tornar a funcionar és l&#x27;RTO. Amb els registres arxivats es recupera fins just abans de l&#x27;error.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker></defs>
+<rect x="1" y="1" width="798" height="468" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Què es perd i quant es triga a tornar</text>
+<text x="28" y="88" font-size="16" fill="#b3261e" text-anchor="start" font-weight="700">Només amb la còpia de la nit</text>
+<polyline points="40,146 768,146" fill="none" stroke="#17313a" stroke-width="3" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<circle cx="120" cy="146" r="7" fill="#17313a"/>
+<text x="120" y="172" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">02:00</text>
+<text x="120" y="189" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">còpia</text>
+<circle cx="480" cy="146" r="7" fill="#17313a"/>
+<text x="480" y="172" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">11:40</text>
+<text x="480" y="189" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">error</text>
+<circle cx="680" cy="146" r="7" fill="#17313a"/>
+<text x="680" y="172" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">13:00</text>
+<text x="680" y="189" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">recuperat</text>
+<rect x="120" y="108" width="360" height="26" rx="5" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="300.0" y="126" font-size="14" fill="#b3261e" text-anchor="middle" font-weight="700">es perden 9 h 40 min</text>
+<rect x="484" y="108" width="196" height="26" rx="5" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="582" y="126" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700">aturats 1 h 20 min</text>
+<text x="28" y="218" font-size="16" fill="#00695c" text-anchor="start" font-weight="700">Amb la còpia i els registres arxivats</text>
+<polyline points="40,276 768,276" fill="none" stroke="#17313a" stroke-width="3" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<circle cx="120" cy="276" r="7" fill="#17313a"/>
+<text x="120" y="302" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">02:00</text>
+<text x="120" y="319" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">còpia</text>
+<circle cx="480" cy="276" r="7" fill="#17313a"/>
+<text x="480" y="302" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">11:40</text>
+<text x="480" y="319" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">error</text>
+<circle cx="680" cy="276" r="7" fill="#17313a"/>
+<text x="680" y="302" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">13:00</text>
+<text x="680" y="319" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">recuperat</text>
+<rect x="462" y="238" width="18" height="26" rx="5" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="452" y="256" font-size="14" fill="#00695c" text-anchor="end" font-weight="700">es perd molt poc</text>
+<rect x="484" y="238" width="196" height="26" rx="5" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="582" y="256" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700">aturats 1 h 20 min</text>
+<text x="28" y="358" font-size="17" fill="#b3261e" text-anchor="start" font-weight="700">RPO</text>
+<text x="74" y="358" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">quantes dades es poden perdre, en temps.</text>
+<text x="400" y="358" font-size="17" fill="#0b57a4" text-anchor="start" font-weight="700">RTO</text>
+<text x="446" y="358" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">quant de temps es pot estar aturat.</text>
+<rect x="28" y="376" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="400" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Un RPO d&#x27;una hora no es compleix amb una còpia cada nit. L&#x27;RTO es mesura restaurant, no es calcula.</text>
+<text x="44" y="422" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Recuperar a un moment vol dir restaurar la còpia i refer els canvis fins just abans de l&#x27;error:</text>
+<text x="44" y="444" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">cal tenir tots els registres, sense cap forat.</text>
+</svg>

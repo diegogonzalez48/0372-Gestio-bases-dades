@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">S&#x27;escriu en un ordre i s&#x27;executa en un altre</title>
+<desc id="d">Una consulta comença per SELECT, però el motor executa primer FROM, després WHERE, GROUP BY, HAVING, SELECT, ORDER BY i FETCH. Per això un àlies de SELECT no es pot fer servir a WHERE.</desc>
+<defs><marker id="f48606a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#48606a"/></marker><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker></defs>
+<rect x="1" y="1" width="798" height="418" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">S&#x27;escriu en un ordre i s&#x27;executa en un altre</text>
+<text x="152" y="74" font-size="15" fill="#48606a" text-anchor="middle" font-weight="700">Com s&#x27;escriu</text>
+<text x="600" y="74" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">Com s&#x27;executa</text>
+<rect x="72" y="84" width="160" height="30" rx="6" fill="#fdeedd" stroke="#a34700" stroke-width="1.5"/>
+<text x="152" y="104" font-size="15" fill="#a34700" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">SELECT</text>
+<polyline points="234,99 396,251" fill="none" stroke="#a34700" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="72" y="122" width="160" height="30" rx="6" fill="#f1f5f6" stroke="#48606a" stroke-width="1.5"/>
+<text x="152" y="142" font-size="15" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">FROM</text>
+<polyline points="234,137 396,99" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f48606a)"/>
+<rect x="72" y="160" width="160" height="30" rx="6" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.5"/>
+<text x="152" y="180" font-size="15" fill="#0b57a4" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">WHERE</text>
+<polyline points="234,175 396,137" fill="none" stroke="#0b57a4" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="72" y="198" width="160" height="30" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="152" y="218" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">GROUP BY</text>
+<polyline points="234,213 396,175" fill="none" stroke="#6a3d9a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="72" y="236" width="160" height="30" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="152" y="256" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">HAVING</text>
+<polyline points="234,251 396,213" fill="none" stroke="#6a3d9a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="72" y="274" width="160" height="30" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.5"/>
+<text x="152" y="294" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ORDER BY</text>
+<polyline points="234,289 396,289" fill="none" stroke="#00695c" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<rect x="72" y="312" width="160" height="30" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.5"/>
+<text x="152" y="332" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">FETCH</text>
+<polyline points="234,327 396,327" fill="none" stroke="#00695c" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<rect x="400" y="84" width="372" height="30" rx="6" fill="#f1f5f6" stroke="#48606a" stroke-width="1.5"/>
+<circle cx="418" cy="99" r="13" fill="#48606a"/>
+<text x="418" y="104" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="440" y="104" font-size="14" fill="#48606a" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">FROM</text>
+<text x="546" y="104" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">quines taules</text>
+<rect x="400" y="122" width="372" height="30" rx="6" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.5"/>
+<circle cx="418" cy="137" r="13" fill="#0b57a4"/>
+<text x="418" y="142" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="440" y="142" font-size="14" fill="#0b57a4" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">WHERE</text>
+<text x="546" y="142" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">descarta files</text>
+<rect x="400" y="160" width="372" height="30" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.5"/>
+<circle cx="418" cy="175" r="13" fill="#6a3d9a"/>
+<text x="418" y="180" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="440" y="180" font-size="14" fill="#6a3d9a" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">GROUP BY</text>
+<text x="546" y="180" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">fa grups</text>
+<rect x="400" y="198" width="372" height="30" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.5"/>
+<circle cx="418" cy="213" r="13" fill="#6a3d9a"/>
+<text x="418" y="218" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<text x="440" y="218" font-size="14" fill="#6a3d9a" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">HAVING</text>
+<text x="546" y="218" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">descarta grups</text>
+<rect x="400" y="236" width="372" height="30" rx="6" fill="#fdeedd" stroke="#a34700" stroke-width="1.5"/>
+<circle cx="418" cy="251" r="13" fill="#a34700"/>
+<text x="418" y="256" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<text x="440" y="256" font-size="14" fill="#a34700" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">SELECT</text>
+<text x="546" y="256" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">calcula columnes i àlies</text>
+<rect x="400" y="274" width="372" height="30" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.5"/>
+<circle cx="418" cy="289" r="13" fill="#00695c"/>
+<text x="418" y="294" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+<text x="440" y="294" font-size="14" fill="#00695c" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ORDER BY</text>
+<text x="546" y="294" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">ordena: ja coneix els àlies</text>
+<rect x="400" y="312" width="372" height="30" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.5"/>
+<circle cx="418" cy="327" r="13" fill="#00695c"/>
+<text x="418" y="332" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">7</text>
+<text x="440" y="332" font-size="14" fill="#00695c" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">FETCH</text>
+<text x="546" y="332" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">es queda les primeres</text>
+<rect x="28" y="356" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="380" font-size="13" fill="#17313a" text-anchor="start" font-weight="400">WHERE filtra files abans d&#x27;agrupar; HAVING filtra grups després. Un àlies de SELECT no existeix encara a WHERE.</text>
+</svg>

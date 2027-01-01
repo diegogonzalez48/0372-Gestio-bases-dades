@@ -168,14 +168,7 @@ un altre.
 
 ### Estats
 
-```text
-             última ordre           escrita al registre
-   ACTIVA ────────────────▶ PARCIALMENT ────────────────▶ CONFIRMADA
-     │                      CONFIRMADA
-     │ error                    │ fallada
-     ▼                          ▼
-   FALLIDA ─────────────────────┴───────▶ AVORTADA (s'han desfet els canvis)
-```
+[![Activa, parcialment confirmada i confirmada; si hi ha un error, fallida i avortada, amb els canvis desfets](../assets/images/estats-transaccio.svg){ width="800" loading=lazy }](../assets/images/estats-transaccio.svg)
 
 ### Sentències
 

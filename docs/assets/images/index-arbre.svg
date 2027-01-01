@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Amb índex, buscar la «Q» són dos salts</title>
+<desc id="d">Sense índex es llegeixen totes les files fins a trobar la clau. Amb un índex en arbre es compara amb M, es va a la dreta, es troba Q i el punter porta a la fila.</desc>
+<defs><marker id="f48606a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#48606a"/></marker><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker></defs>
+<rect x="1" y="1" width="798" height="418" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Amb índex, buscar la «Q» són dos salts</text>
+<text x="28" y="76" font-size="16" fill="#b3261e" text-anchor="start" font-weight="700">Sense índex: fila per fila</text>
+<rect x="28.0" y="90" width="68" height="40" rx="6" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="62.0" y="116" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">K</text>
+<rect x="102.6" y="90" width="68" height="40" rx="6" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="136.6" y="116" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">C</text>
+<rect x="177.2" y="90" width="68" height="40" rx="6" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="211.2" y="116" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">T</text>
+<rect x="251.79999999999998" y="90" width="68" height="40" rx="6" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="285.79999999999995" y="116" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">D</text>
+<rect x="326.4" y="90" width="68" height="40" rx="6" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="360.4" y="116" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">A</text>
+<rect x="401.0" y="90" width="68" height="40" rx="6" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="435.0" y="116" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">M</text>
+<rect x="475.59999999999997" y="90" width="68" height="40" rx="6" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.6"/>
+<text x="509.59999999999997" y="116" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">H</text>
+<rect x="550.1999999999999" y="90" width="68" height="40" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="584.1999999999999" y="116" font-size="16" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">Q</text>
+<rect x="624.8" y="90" width="68" height="40" rx="6" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.6"/>
+<text x="658.8" y="116" font-size="16" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">L</text>
+<rect x="699.4" y="90" width="68" height="40" rx="6" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.6"/>
+<text x="733.4" y="116" font-size="16" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">B</text>
+<text x="28" y="154" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Vuit lectures. I si la Q no hi fos, totes.</text>
+<text x="28" y="196" font-size="16" fill="#00695c" text-anchor="start" font-weight="700">Amb índex: es descarta la meitat a cada pas</text>
+<rect x="188" y="215" width="124" height="42" rx="7" fill="#e0f2f0" stroke="#00695c" stroke-width="2"/>
+<text x="250.0" y="242" font-size="16" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">M</text>
+<rect x="68" y="295" width="124" height="42" rx="7" fill="#f1f5f6" stroke="#48606a" stroke-width="2"/>
+<text x="102.0" y="322" font-size="16" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">D</text>
+<text x="158.0" y="322" font-size="16" fill="#48606a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">H</text>
+<rect x="308" y="295" width="124" height="42" rx="7" fill="#e0f2f0" stroke="#00695c" stroke-width="2"/>
+<text x="342.0" y="322" font-size="16" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">Q</text>
+<text x="398.0" y="322" font-size="16" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">T</text>
+<polyline points="210,258 150,293" fill="none" stroke="#48606a" stroke-width="2" stroke-linejoin="round" marker-end="url(#f48606a)"/>
+<text x="128" y="276" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">més petites</text>
+<polyline points="290,258 350,293" fill="none" stroke="#00695c" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<circle cx="344" cy="264" r="13" fill="#00695c"/>
+<text x="344" y="269" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="364" y="269" font-size="13" fill="#00695c" text-anchor="start" font-weight="600">Q és més gran que M</text>
+<polyline points="434,316 560,316" fill="none" stroke="#00695c" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<circle cx="470" cy="292" r="13" fill="#00695c"/>
+<text x="470" y="297" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<rect x="564" y="288" width="208" height="56" rx="7" fill="#ffffff" stroke="#00695c" stroke-width="2"/>
+<text x="668" y="312" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">Fila Q</text>
+<text x="668" y="331" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">amb totes les columnes</text>
+<rect x="28" y="356" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="380" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Amb un milió de claus ordenades calen com a màxim 20 comparacions, perquè 2²⁰ és més d&#x27;un milió.</text>
+</svg>
